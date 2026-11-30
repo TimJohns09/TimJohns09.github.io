@@ -2,76 +2,177 @@
   const scene = document.querySelector('.crt-scene');
   const cabinet = scene.querySelector('.crt-cabinet');
   const screen = scene.querySelector('.crt-screen');
-  const win = screen.querySelector('.crt-window');
-  const launch = scene.querySelector('.crt-launch');
-  const reset = document.querySelector('.case-reset');
-  let yaw = -16, pitch = -5;
+  const housing = screen.parentElement;
   const finish = screen.querySelector('.crt-glass-finish');
-  function rotate(y, p) {
-    yaw = y % 360; pitch = p % 360;
+  const slider = document.querySelector('#case-angle');
+  const angleLabel = document.querySelector('.turntable output');
+  const windows = [...screen.querySelectorAll('[data-window]')];
+  const launch = scene.querySelector('.crt-launch');
+  const menuButton = screen.querySelector('.desk-menu-toggle');
+  const menu = screen.querySelector('.desk-menu');
+  const dialog = document.querySelector('.desk-dialog');
+  const expand = document.querySelector('.desk-expand');
+  const active = [];
+  const opener = new Map();
+  let angleFrame = 0;
+
+  function renderAngle() {
+    angleFrame = 0;
+    const yaw = Number(slider.value);
+    housing.inert = Math.abs(yaw) > 85;
+    cabinet.style.transform = `rotateX(-8deg) rotateY(${yaw}deg)`;
     finish.style.setProperty('--reflection-x', (24 + 36 * Math.sin(yaw * Math.PI / 180)) + '%');
-    cabinet.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
-    reset.hidden = yaw === 0 && pitch === 0;
+    angleLabel.value = slider.value.replace('-', '−') + '°';
+    slider.setAttribute('aria-valuetext', slider.value + ' degrees');
+    scene.dispatchEvent(new CustomEvent('workstation-turn', {detail:yaw}));
   }
-  function show(open) {
-    if (open) rotate(0,0);
-    win.hidden = !open;
-    launch.setAttribute('aria-expanded', String(open));
-    (open ? win.querySelector('.crt-close') : launch).focus({preventScroll:true});
+  function faceFront() { slider.value = 0; renderAngle(); }
+  slider.addEventListener('input', () => { if (!angleFrame) angleFrame = requestAnimationFrame(renderAngle); });
+  document.querySelector('.turn-front').onclick = faceFront;
+  renderAngle();
+
+  function toggleMenu(open) {
+    menu.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
   }
-  launch.onclick = () => show(win.hidden);
-  win.querySelector('.crt-close').onclick = () => show(false);
-  win.addEventListener('keydown', e => { if(e.key === 'Escape') show(false); });
-  cabinet.addEventListener('keydown', event => {
-    if (event.target !== cabinet) return;
-    const turns = {ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,15],ArrowDown:[0,-15],Home:[-yaw,-pitch]};
-    const turn = turns[event.key];
-    if (turn) { event.preventDefault(); rotate(yaw+turn[0],pitch+turn[1]); }
+  menuButton.onclick = () => toggleMenu(menu.hidden);
+  document.addEventListener('pointerdown', e => {
+    if (!menu.hidden && !e.target.closest('.desk-menu,.desk-menu-toggle')) toggleMenu(false);
   });
-  reset.onclick = () => rotate(0,0);
-  function openLink(hash) {
-    if (!['#about','#terminal','#contact'].includes(hash)) return;
-    show(true);
-    if(hash === '#contact') win.querySelector('[data-tab="contact"]').click();
+  function raise(win) {
+    const index = active.indexOf(win);
+    if (index >= 0) active.splice(index, 1);
+    active.push(win);
+    active.forEach((item, i) => item.style.zIndex = String(5+i));
+  }
+  function close(win, restore=true) {
+    win.hidden = true;
+    active.splice(active.indexOf(win),1);
+    if (win.dataset.window === 'profile') launch.setAttribute('aria-expanded','false');
+    if (restore) (opener.get(win)?.closest('[hidden]') ? menuButton : opener.get(win) || menuButton).focus({preventScroll:true});
+  }
+  function openApp(name, origin) {
+    toggleMenu(false);
+    if (name === 'globe') {
+      [...active].forEach(win => close(win,false));
+      screen.querySelector('.globe-view').focus({preventScroll:true});
+      return;
+    }
+    const win = windows.find(w => w.dataset.window === (name === 'contact' ? 'profile' : name));
+    if (!win) return;
+    opener.set(win,origin);
+    win.hidden = false;
+    raise(win);
+    if (win.dataset.window === 'profile') {
+      launch.setAttribute('aria-expanded','true');
+      win.querySelector(name === 'contact' ? '[data-tab="contact"]' : '[data-tab="whoami"]').click();
+    }
+    (win.querySelector('textarea') || win.querySelector('.crt-close')).focus({preventScroll:true});
+  }
+  screen.addEventListener('click', e => {
+    const shortcut=e.target.closest('[data-app]');
+    if(shortcut) openApp(shortcut.dataset.app,shortcut);
+  });
+  launch.onclick=()=>openApp('profile',launch);
+
+  function dragWindow(event) {
+    if(event.button!==0 || !event.isPrimary || event.target.closest('button')) return;
+    const bar=event.currentTarget, win=bar.parentElement;
+    if(win.classList.contains('desk-max')) return;
+    const r=screen.getBoundingClientRect();
+    const sx=screen.clientWidth/r.width, sy=screen.clientHeight/r.height;
+    const x=event.clientX,y=event.clientY,l=win.offsetLeft,t=win.offsetTop;
+    const mx=Math.max(0,screen.clientWidth-win.offsetWidth),my=Math.max(0,screen.clientHeight-win.offsetHeight);
+    let dx=0,dy=0,frame=0;
+    function paint(){
+      frame=0;
+      win.style.left=Math.max(0,Math.min(mx,l+dx*sx))+'px';
+      win.style.top=Math.max(0,Math.min(my,t+dy*sy))+'px';
+    }
+    function move(e){
+      if(e.pointerId!==event.pointerId)return;
+      dx=e.clientX-x;dy=e.clientY-y;
+      if(!frame)frame=requestAnimationFrame(paint);
+    }
+    bar.setPointerCapture(event.pointerId);
+    bar.addEventListener('pointermove',move);
+    bar.addEventListener('lostpointercapture',()=>{
+      bar.removeEventListener('pointermove',move);
+      if(frame){cancelAnimationFrame(frame);paint();}
+    },{once:true});
+  }
+  for(const win of windows){
+    win.addEventListener('pointerdown',()=>raise(win));
+    win.addEventListener('focusin',()=>raise(win));
+    win.querySelector('.crt-close').onclick=()=>close(win);
+    const size=win.querySelector('.desk-size');
+    size.onclick=()=>{
+      const full=win.classList.toggle('desk-max');
+      size.setAttribute('aria-pressed',String(full));
+      size.setAttribute('aria-label',(full?'Restore ':'Maximize ')+win.getAttribute('aria-label'));
+    };
+    win.querySelector('.terminal-titlebar').addEventListener('pointerdown',dragWindow);
+  }
+  new ResizeObserver(()=>{for(const w of windows){w.style.left='';w.style.top='';}}).observe(screen);
+  screen.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(!menu.hidden){e.preventDefault();toggleMenu(false);menuButton.focus();}
+    else if(active.length){e.preventDefault();close(active[active.length-1]);}
+  });
+
+  expand.onclick=()=>{
+    dialog.showModal();
+    dialog.append(screen);
+    dialog.querySelector('.desk-return').focus();
+  };
+  dialog.querySelector('.desk-return').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    housing.insertBefore(screen,launch);expand.focus({preventScroll:true});
+  });
+
+  const files=screen.querySelector('.desk-files'), preview=screen.querySelector('.desk-preview');
+  let currentFile=0;
+  for(const [index,entry] of entries.entries()){
+    const item=document.createElement('button');
+    const title=document.createElement('span'),date=document.createElement('small');
+    title.textContent=entry.title;date.textContent=entry.date;
+    item.append(title,date);files.append(item);
+    item.onclick=()=>{
+      currentFile=index;files.hidden=true;preview.hidden=false;
+      preview.querySelector('h3').textContent=entry.title;
+      preview.querySelector('p').textContent=entry.desc;
+      preview.querySelector('.desk-back').focus({preventScroll:true});
+    };
+  }
+  preview.querySelector('.desk-back').onclick=()=>{
+    files.hidden=false;preview.hidden=true;files.children[currentFile].focus({preventScroll:true});
+  };
+  preview.querySelector('.desk-read').onclick=()=>{
+    if(dialog.open)dialog.close();
+    openArchiveEntry(currentFile);
+  };
+  const note=screen.querySelector('textarea'), status=screen.querySelector('.note-status');
+  try {note.value=localStorage.getItem('workstation-note')||'';}
+  catch {status.textContent='Session note';}
+  note.addEventListener('input',()=>{
+    try{localStorage.setItem('workstation-note',note.value);}
+    catch{status.textContent='Session note';}
+  });
+  const clock=screen.querySelector('time'),format=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'});
+  function tick(){
+    const now=new Date();clock.textContent=format.format(now);clock.dateTime=now.toISOString();
+    setTimeout(tick,60000-now.getSeconds()*1000-now.getMilliseconds());
+  }
+  tick();
+  function openLink(hash){
+    if(!['#contact','#about','#terminal'].includes(hash))return;
+    faceFront();openApp(hash==='#contact'?'contact':'profile',launch);
     scene.scrollIntoView({block:'center'});
   }
-  document.addEventListener('click',e => {
-    const a = e.target.closest('a[href^="#"]');
-    if(a) openLink(a.hash);
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('a[href^="#"]');
+    if(link && link.hash===location.hash)openLink(link.hash);
   });
   window.addEventListener('hashchange',()=>openLink(location.hash));
-  if(location.hash) openLink(location.hash);
-  cabinet.addEventListener('pointerdown', e => {
-    if(!e.isPrimary || e.button !== 0 || e.target.closest('button,a')) return;
-    const movingWindow = e.target.closest('.terminal-titlebar');
-    if(!movingWindow && e.target.closest('.crt-screen')) return;
-    const x = e.clientX, y = e.clientY, initialYaw = yaw, initialPitch = pitch;
-    const bounds = movingWindow && {
-      left: win.offsetLeft, top: win.offsetTop,
-      maxLeft: screen.clientWidth - win.offsetWidth,
-      maxTop: screen.clientHeight - win.offsetHeight,
-      scale: screen.clientWidth / screen.getBoundingClientRect().width
-    };
-    let frame = 0, dx = 0, dy = 0;
-    function paint() {
-      frame = 0;
-      if (bounds) {
-        win.style.left = Math.max(0,Math.min(bounds.maxLeft,bounds.left+dx*bounds.scale))+'px';
-        win.style.top = Math.max(0,Math.min(bounds.maxTop,bounds.top+dy*bounds.scale))+'px';
-      } else rotate(initialYaw+dx*.55,initialPitch-dy*.55);
-    }
-    function move(event) {
-      if (event.pointerId !== e.pointerId) return;
-      dx = event.clientX-x;
-      dy = event.clientY-y;
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    cabinet.setPointerCapture(e.pointerId);
-    cabinet.addEventListener('pointermove', move);
-    cabinet.addEventListener('lostpointercapture', () => {
-      cabinet.removeEventListener('pointermove', move);
-      if (frame) { cancelAnimationFrame(frame); paint(); }
-    }, {once:true});
-  });
-  new ResizeObserver(()=>{win.style.left=''; win.style.top='';}).observe(screen);
+  if(location.hash)openLink(location.hash);
 })();

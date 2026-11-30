@@ -13,8 +13,8 @@
   </script>
 
   <meta name="theme-color" content="#0d1616" />
-  <link rel="stylesheet" href="archive.css?v=workstation" />
-  <script src="script.js?v=frame-cache" defer></script>
+  <link rel="stylesheet" href="archive.css?v=studio" />
+  <script src="script.js?v=desktop" defer></script>
   <script src="pane-optics.js?v=visible-glass" defer></script>
   <script src="globe.js?v=crt-detail" defer></script>
 </head>
@@ -60,7 +60,8 @@
         </div>
       </div>
       <figure class="globe-figure">
-        <div class="crt-scene" id="about"><div class="crt-cabinet" tabindex="0" role="group" aria-label="Rotatable computer. Drag the case or use arrow keys to rotate. Home faces forward.">
+        <div class="crt-scene" id="about"><canvas class="workstation-model" aria-hidden="true"></canvas><div class="crt-cabinet" role="group" aria-label="Vintage workstation">
+          <div class="machine-part keyboard-shell" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-top"></i><i class="part-bottom"></i><i class="part-left"></i><i class="part-right"></i></div>
           <div class="machine-part bezel-band" aria-hidden="true"><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
           <div class="machine-part tube-cover" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
           <div class="machine-part swivel-neck" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
@@ -72,12 +73,25 @@
           <div class="crt-housing">
           <img class="crt-shell" src="assets/crt-monitor-detail.webp" alt="" fetchpriority="high">
           <div class="crt-screen glass-surface" id="terminal">
+            <header class="desk-bar">
+              <button type="button" class="desk-menu-toggle" aria-expanded="false" aria-controls="desk-menu">Workspace ▾</button>
+              <time class="desk-clock" aria-label="Local time"></time>
+            </header>
+            <nav id="desk-menu" class="desk-menu" aria-label="Workspace applications" hidden>
+              <button data-app="globe">Globe</button><button data-app="files">Archive</button>
+              <button data-app="profile">About me</button><button data-app="notes">Notes</button><button data-app="contact">Contact</button>
+            </nav>
+            <div class="desk-shortcuts" role="group" aria-label="Desktop shortcuts">
+              <button data-app="files"><i data-icon="folder" aria-hidden="true"></i>Archive</button>
+              <button data-app="profile"><i data-icon="terminal" aria-hidden="true"></i>About me</button>
+              <button data-app="notes"><i data-icon="notes" aria-hidden="true"></i>Notes</button>
+            </div>
             <div class="globe-stage">
               <img class="globe-poster" src="assets/earth-poster.png" width="180" height="120" alt="A pixelated globe">
               <canvas class="globe-view" hidden aria-label="Interactive world map. Arrow keys rotate, plus and minus zoom."></canvas>
               <div class="globe-pins"></div>
             </div>
-            <div class="terminal crt-window" hidden id="contact" aria-label="About me">
+            <div class="terminal crt-window desk-window" data-window="profile" hidden id="contact" aria-label="About me">
         <div class="terminal-titlebar">
           <div class="window-dots" aria-hidden="true">
             <span class="dot red"></span>
@@ -86,7 +100,7 @@
           </div>
 
           <span class="terminal-caption">About me</span>
-          <button class="crt-close" aria-label="Close About me">×</button>
+          <button class="desk-size" aria-label="Maximize About me" aria-pressed="false">□</button><button class="crt-close" aria-label="Close About me">×</button>
         </div>
         <div class="tabs" role="tablist" aria-label="Profile sections">
             <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="whoami">
@@ -167,6 +181,15 @@
           </div>
         </div>
       </div>
+            <section class="crt-window desk-window" data-window="files" aria-label="Archive" hidden>
+              <div class="terminal-titlebar"><span class="terminal-caption">Archive</span><button class="desk-size" aria-label="Maximize Archive" aria-pressed="false">□</button><button class="crt-close" aria-label="Close Archive">×</button></div>
+              <div class="desk-files"></div><article class="desk-preview" hidden><button class="desk-back">‹ All posts</button><h3></h3><p></p><button class="desk-read">Read post ↗</button></article>
+            </section>
+            <section class="crt-window desk-window" data-window="notes" aria-label="Notes" hidden>
+              <div class="terminal-titlebar"><span class="terminal-caption">Notes</span><button class="desk-size" aria-label="Maximize Notes" aria-pressed="false">□</button><button class="crt-close" aria-label="Close Notes">×</button></div>
+              <textarea aria-label="Personal scratchpad" placeholder="Write a note…" spellcheck="false"></textarea>
+              <small class="note-status">Saved on this device</small>
+            </section>
             <div class="crt-glass-finish" aria-hidden="true"></div>
           </div>
           <button class="crt-launch" aria-controls="contact" aria-expanded="false">About me</button>
@@ -189,7 +212,11 @@
             <button type="button" data-lat="37.78" data-lon="-79.44" data-region="VA" aria-pressed="false" hidden>Lexington</button>
           </div>
           <span class="globe-coordinates" aria-live="polite"></span>
-        </div><button class="case-reset" hidden>Face front</button>
+        </div><figcaption class="turntable">
+          <label for="case-angle">Rotate</label><input id="case-angle" type="range" min="-180" max="180" step="1" value="-23">
+          <output for="case-angle">−23°</output><button class="turn-front" type="button">Front</button><button class="desk-expand" type="button">Expand screen</button>
+        </figcaption>
+        <dialog class="desk-dialog" aria-label="Workstation desktop"><button class="desk-return" type="button">Return to computer</button></dialog>
       </figure>
     </section>
     <section class="reports-section" id="reports" aria-labelledby="reportsTitle">
@@ -225,5 +252,6 @@
       <a href="mailto:tjohns917@outlook.com">Contact</a>
     </span>
   </footer>
-<script src="cabinet.js?v=frame-cache" defer></script></body>
+<script src="workstation.js?v=1" defer></script>
+  <script src="cabinet.js?v=desktop" defer></script></body>
 </html>

@@ -680,6 +680,9 @@ function openLinkedPost() {
   if (!Object.hasOwn(postPermalinks, slug)) return;
   const index = entries.findIndex(entry => entry.file === postPermalinks[slug]);
   if (index < 0) return;
+  openArchiveEntry(index);
+}
+function openArchiveEntry(index) {
   state.filter = 'ALL';
   state.search = '';
   $('#searchInput').value = '';
