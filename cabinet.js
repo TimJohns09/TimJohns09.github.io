@@ -12,6 +12,11 @@
   const menu = screen.querySelector('.desk-menu');
   const dialog = document.querySelector('.desk-dialog');
   const expand = document.querySelector('.desk-expand');
+  const frame = dialog.querySelector('.desk-frame');
+  const returnButton = dialog.querySelector('.desk-return');
+  const workspaceBar = screen.querySelector('.desk-bar');
+  const placements = new WeakMap();
+  let restoreExpandFocus = true;
   const active = [];
   const opener = new Map();
   let angleFrame = 0;
@@ -26,7 +31,11 @@
     slider.setAttribute('aria-valuetext', slider.value + ' degrees');
     scene.dispatchEvent(new CustomEvent('workstation-turn', {detail:yaw}));
   }
-  function faceFront() { slider.value = 0; renderAngle(); }
+  function faceFront() {
+    if (angleFrame) cancelAnimationFrame(angleFrame);
+    slider.value = 0;
+    renderAngle();
+  }
   slider.addEventListener('input', () => { if (!angleFrame) angleFrame = requestAnimationFrame(renderAngle); });
   document.querySelector('.turn-front').onclick = faceFront;
   renderAngle();
@@ -47,12 +56,22 @@
   }
   function close(win, restore=true) {
     win.hidden = true;
-    active.splice(active.indexOf(win),1);
+    const index = active.indexOf(win);
+    if (index >= 0) active.splice(index, 1);
     if (win.dataset.window === 'profile') launch.setAttribute('aria-expanded','false');
-    if (restore) (opener.get(win)?.closest('[hidden]') ? menuButton : opener.get(win) || menuButton).focus({preventScroll:true});
+    const from = opener.get(win);
+    if (restore) {
+      const fallback = dialog.open && !screen.contains(from) ? returnButton : menuButton;
+      const target = !from || from.closest('[hidden], [inert]') || (dialog.open && !screen.contains(from)) ? fallback : from;
+      target.focus({preventScroll:true});
+    }
   }
   function openApp(name, origin) {
     toggleMenu(false);
+    if (name === 'featured') {
+      if (featuredIndex >= 0) readPost(featuredIndex);
+      return;
+    }
     if (name === 'globe') {
       [...active].forEach(win => close(win,false));
       screen.querySelector('.globe-view').focus({preventScroll:true});
@@ -62,12 +81,14 @@
     if (!win) return;
     opener.set(win,origin);
     win.hidden = false;
+    positionWindow(win);
     raise(win);
     if (win.dataset.window === 'profile') {
       launch.setAttribute('aria-expanded','true');
       win.querySelector(name === 'contact' ? '[data-tab="contact"]' : '[data-tab="whoami"]').click();
     }
-    (win.querySelector('textarea') || win.querySelector('.crt-close')).focus({preventScroll:true});
+    // Do not auto-open the mobile keyboard or leave focus on a hidden menu item.
+    win.querySelector('.crt-close').focus({preventScroll:true});
   }
   screen.addEventListener('click', e => {
     const shortcut=e.target.closest('[data-app]');
@@ -75,30 +96,59 @@
   });
   launch.onclick=()=>openApp('profile',launch);
 
+  const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+  const mode = () => dialog.open ? 'expanded' : 'embedded';
+
+  function windowBounds(win) {
+    const minTop = workspaceBar.offsetHeight + 2;
+    return {
+      minTop,
+      maxLeft: Math.max(2, screen.clientWidth - win.offsetWidth - 2),
+      maxTop: Math.max(minTop, screen.clientHeight - win.offsetHeight - 2)
+    };
+  }
+  function positionWindow(win) {
+    if (win.hidden || win.classList.contains('desk-max')) return;
+    const point = placements.get(win)?.[mode()];
+    win.style.left = win.style.top = '';
+    const {minTop, maxLeft, maxTop} = windowBounds(win);
+    const left = point ? 2 + point.x * (maxLeft - 2) : win.offsetLeft;
+    const top = point ? minTop + point.y * (maxTop - minTop) : win.offsetTop;
+    win.style.left = clamp(left, 2, maxLeft) + 'px';
+    win.style.top = clamp(top, minTop, maxTop) + 'px';
+  }
+
   function dragWindow(event) {
     if(event.button!==0 || !event.isPrimary || event.target.closest('button')) return;
     const bar=event.currentTarget, win=bar.parentElement;
     if(win.classList.contains('desk-max')) return;
     const r=screen.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const sx=screen.clientWidth/r.width, sy=screen.clientHeight/r.height;
     const x=event.clientX,y=event.clientY,l=win.offsetLeft,t=win.offsetTop;
-    const mx=Math.max(0,screen.clientWidth-win.offsetWidth),my=Math.max(0,screen.clientHeight-win.offsetHeight);
-    let dx=0,dy=0,frame=0;
+    const {minTop, maxLeft, maxTop}=windowBounds(win);
+    const layout=mode();
+    let dx=0,dy=0,raf=0;
     function paint(){
-      frame=0;
-      win.style.left=Math.max(0,Math.min(mx,l+dx*sx))+'px';
-      win.style.top=Math.max(0,Math.min(my,t+dy*sy))+'px';
+      raf=0;
+      if (mode()!==layout) return;
+      const left=clamp(l+dx*sx,2,maxLeft),top=clamp(t+dy*sy,minTop,maxTop);
+      win.style.left=left+'px';
+      win.style.top=top+'px';
+      const modes=placements.get(win) || {};
+      modes[layout]={x:(left-2)/Math.max(1,maxLeft-2),y:(top-minTop)/Math.max(1,maxTop-minTop)};
+      placements.set(win,modes);
     }
     function move(e){
       if(e.pointerId!==event.pointerId)return;
       dx=e.clientX-x;dy=e.clientY-y;
-      if(!frame)frame=requestAnimationFrame(paint);
+      if(!raf)raf=requestAnimationFrame(paint);
     }
     bar.setPointerCapture(event.pointerId);
     bar.addEventListener('pointermove',move);
     bar.addEventListener('lostpointercapture',()=>{
       bar.removeEventListener('pointermove',move);
-      if(frame){cancelAnimationFrame(frame);paint();}
+      if(raf){cancelAnimationFrame(raf);paint();}
     },{once:true});
   }
   for(const win of windows){
@@ -110,10 +160,12 @@
       const full=win.classList.toggle('desk-max');
       size.setAttribute('aria-pressed',String(full));
       size.setAttribute('aria-label',(full?'Restore ':'Maximize ')+win.getAttribute('aria-label'));
+      size.textContent=full?'❐':'□';
+      positionWindow(win);
     };
     win.querySelector('.terminal-titlebar').addEventListener('pointerdown',dragWindow);
   }
-  new ResizeObserver(()=>{for(const w of windows){w.style.left='';w.style.top='';}}).observe(screen);
+  new ResizeObserver(()=>windows.forEach(positionWindow)).observe(screen);
   screen.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
     if(!menu.hidden){e.preventDefault();toggleMenu(false);menuButton.focus();}
@@ -121,13 +173,20 @@
   });
 
   expand.onclick=()=>{
+    if (dialog.open) return;
+    toggleMenu(false);
+    frame.append(screen);
     dialog.showModal();
-    dialog.append(screen);
-    dialog.querySelector('.desk-return').focus();
+    windows.forEach(positionWindow);
+    returnButton.focus({preventScroll:true});
   };
-  dialog.querySelector('.desk-return').onclick=()=>dialog.close();
+  returnButton.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
-    housing.insertBefore(screen,launch);expand.focus({preventScroll:true});
+    toggleMenu(false);
+    housing.insertBefore(screen,launch);
+    windows.forEach(positionWindow);
+    if (restoreExpandFocus) expand.focus({preventScroll:true});
+    restoreExpandFocus=true;
   });
 
   const files=screen.querySelector('.desk-files'), preview=screen.querySelector('.desk-preview');
@@ -147,10 +206,11 @@
   preview.querySelector('.desk-back').onclick=()=>{
     files.hidden=false;preview.hidden=true;files.children[currentFile].focus({preventScroll:true});
   };
-  preview.querySelector('.desk-read').onclick=()=>{
-    if(dialog.open)dialog.close();
-    openArchiveEntry(currentFile);
-  };
+  function readPost(index) {
+    if(dialog.open){restoreExpandFocus=false;dialog.close();}
+    openArchiveEntry(index);
+  }
+  preview.querySelector('.desk-read').onclick=()=>readPost(currentFile);
   const note=screen.querySelector('textarea'), status=screen.querySelector('.note-status');
   try {note.value=localStorage.getItem('workstation-note')||'';}
   catch {status.textContent='Session note';}

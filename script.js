@@ -162,11 +162,14 @@ const escapeHtml = value =>
 const tagClass = tag => `tag-${tag.replace(/[^a-z0-9]+/gi, '-')}`;
 const tagLabel = tag => tag.toLowerCase();
 
+const featuredIndex = entries.findIndex(entry => entry.file === 'Johns_Bitcoin_Quantum_Divide.pdf');
+const archiveEntries = entries.map((entry, index) => ({ entry, index }))
+  .sort((a, b) => Number(b.index === featuredIndex) - Number(a.index === featuredIndex));
 const state = {
   theme: document.documentElement.dataset.theme || 'dark',
   filter: 'ALL',
   search: '',
-  selectedIndex: entries.findIndex(entry => entry.file === 'Johns_Bitcoin_Quantum_Divide.pdf'),
+  selectedIndex: featuredIndex,
   renderedItems: new Set()
 };
 
@@ -252,15 +255,13 @@ function entryMatches(entry) {
 }
 
 function renderPapers() {
-  const visible = entries
-    .map((entry, index) => ({ entry, index }))
-    .filter(({ entry }) => entryMatches(entry));
+  const visible = archiveEntries.filter(({ entry }) => entryMatches(entry));
 
   if (visible.length && !visible.some(({ index }) => index === state.selectedIndex)) {
     state.selectedIndex = visible[0].index;
   }
 
-  if (!$('#articleList').children.length) $('#articleList').innerHTML = entries.map((entry, index) => {
+  if (!$('#articleList').children.length) $('#articleList').innerHTML = archiveEntries.map(({ entry, index }) => {
     return `
       <button class="report-list-item glass-surface ${index === state.selectedIndex ? 'active' : ''}" type="button" data-select-entry="${index}" ${index === state.selectedIndex ? 'aria-current="true"' : ''}>
         <span class="report-list-icon" aria-hidden="true">${entry.kind === 'pdf' ? ICONS.file : '›_'}</span>
@@ -276,6 +277,7 @@ function renderPapers() {
   }).join('');
 
   const buttons = $$('.report-list-item');
+  const buttonsByIndex = new Map(buttons.map(button => [Number(button.dataset.selectEntry), button]));
   const inline = inlineReader.matches;
   for (const button of buttons) {
     const index = Number(button.dataset.selectEntry);
@@ -294,7 +296,7 @@ function renderPapers() {
   if (inline && show) {
     const position = visible.findIndex(item => item.index === state.selectedIndex);
     const rowEnd = pairedCards.matches && position % 2 === 0 ? Math.min(position + 1, visible.length - 1) : position;
-    const last = buttons[visible[rowEnd].index];
+    const last = buttonsByIndex.get(visible[rowEnd].index);
     if (last.nextElementSibling !== preview) last.after(preview);
   } else if (preview.parentElement !== $('.reports-workspace')) {
     $('.reports-workspace').append(preview);
@@ -712,7 +714,7 @@ if (location.hash === '#contact') $('[data-tab="contact"]').click();
 
 // Align fallback textures to the fixed wallpaper in viewport coordinates.
 const mobileWallpaper = matchMedia('(max-width: 879px), (hover: none) and (pointer: coarse)');
-const glassPanes = $$('.report-preview, .report-list-item, .crt-screen');
+const glassPanes = $$('.site-header, .report-preview, .report-list-item, .crt-screen');
 function alignPaneSamples() {
   if (!mobileWallpaper.matches || document.querySelector('.optical-pane-ready')) return;
   const origins = glassPanes.map(pane => {

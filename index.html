@@ -13,9 +13,9 @@
   </script>
 
   <meta name="theme-color" content="#0d1616" />
-  <link rel="stylesheet" href="archive.css?v=studio" />
-  <script src="script.js?v=desktop" defer></script>
-  <script src="pane-optics.js?v=visible-glass" defer></script>
+  <link rel="stylesheet" href="archive.css?v=nav-glass" />
+  <script src="script.js?v=nav-glass" defer></script>
+  <script src="pane-optics.js?v=nav-glass" defer></script>
   <script src="globe.js?v=crt-detail" defer></script>
 </head>
 
@@ -37,7 +37,7 @@
     </defs>
   </svg>
   <a class="skip-link" href="#reports">Skip to posts</a>
-  <header class="site-header">
+  <header class="site-header glass-surface">
     <nav class="site-nav" aria-label="Primary navigation">
       <a class="brand" href="#top" aria-label="Tim Johns home">Tim Johns</a>
       <div class="nav-links">
@@ -53,7 +53,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Applied cryptography</p>
         <h1 id="heroTitle">Security <em>blog.</em></h1>
-        <p class="hero-lede">I'm Tim Johns. I study how cryptographic systems hold up in practice, from Bitcoin’s post-quantum transition to privacy on the network.</p>
+        <p class="hero-lede">Research on cryptography, privacy, and the systems we trust.</p>
         <div class="hero-actions">
           <a class="button primary" href="#reports">Browse posts</a>
           <a class="about-link" href="#about">About me</a>
@@ -79,6 +79,7 @@
             </header>
             <nav id="desk-menu" class="desk-menu" aria-label="Workspace applications" hidden>
               <button data-app="globe">Globe</button><button data-app="files">Archive</button>
+              <button type="button" data-app="featured">Featured paper</button>
               <button data-app="profile">About me</button><button data-app="notes">Notes</button><button data-app="contact">Contact</button>
             </nav>
             <div class="desk-shortcuts" role="group" aria-label="Desktop shortcuts">
@@ -86,6 +87,9 @@
               <button data-app="profile"><i data-icon="terminal" aria-hidden="true"></i>About me</button>
               <button data-app="notes"><i data-icon="notes" aria-hidden="true"></i>Notes</button>
             </div>
+            <button type="button" class="desk-feature" data-app="featured" aria-label="Read Bitcoin’s Quantum Divide">
+              <i class="desk-paper-icon" aria-hidden="true"></i><span>Bitcoin’s<br>Quantum Divide</span>
+            </button>
             <div class="globe-stage">
               <img class="globe-poster" src="assets/earth-poster.png" width="180" height="120" alt="A pixelated globe">
               <canvas class="globe-view" hidden aria-label="Interactive world map. Arrow keys rotate, plus and minus zoom."></canvas>
@@ -213,29 +217,42 @@
           </div>
           <span class="globe-coordinates" aria-live="polite"></span>
         </div><figcaption class="turntable">
-          <label for="case-angle">Rotate</label><input id="case-angle" type="range" min="-180" max="180" step="1" value="-23">
-          <output for="case-angle">−23°</output><button class="turn-front" type="button">Front</button><button class="desk-expand" type="button">Expand screen</button>
+          <div class="turn-dial">
+            <label for="case-angle">Rotate</label><input id="case-angle" type="range" min="-180" max="180" step="1" value="-23">
+            <output for="case-angle" aria-live="off">−23°</output>
+          </div>
+          <div class="turn-actions">
+            <button class="turn-front" type="button"><span aria-hidden="true">↺</span> Front</button>
+            <button class="desk-expand" type="button" aria-haspopup="dialog" aria-controls="workstation-desktop"><span aria-hidden="true">⛶</span> Expand screen</button>
+          </div>
         </figcaption>
-        <dialog class="desk-dialog" aria-label="Workstation desktop"><button class="desk-return" type="button">Return to computer</button></dialog>
+        <dialog class="desk-dialog" id="workstation-desktop" aria-labelledby="desk-title">
+          <div class="desk-frame">
+            <header class="desk-toolbar">
+              <div class="desk-heading"><span class="desk-led" aria-hidden="true"></span><h2 id="desk-title">Workstation desktop</h2></div>
+              <button class="desk-return" type="button" aria-label="Return to computer" autofocus><span aria-hidden="true">↙</span> <span class="desk-return-long">Return to computer</span><span class="desk-return-short" aria-hidden="true">Return</span></button>
+            </header>
+          </div>
+        </dialog>
       </figure>
     </section>
     <section class="reports-section" id="reports" aria-labelledby="reportsTitle">
       <div class="section-header">
         <h2 id="reportsTitle">Post archive</h2>
+        <div class="controls" role="group" aria-label="Report controls">
+          <div class="filters" role="group" aria-label="Filter by tag" id="filters"></div>
+          <label class="search-wrap">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input class="search" id="searchInput" type="search" aria-label="Search reports" placeholder="Search the archive" autocomplete="off" />
+          </label>
+        </div>
         <span class="section-count" id="reportCount">8 published entries</span>
       </div>
       <div class="reports-workspace">
         <div class="report-browser">
-          <div class="controls" aria-label="Report controls">
-            <label class="search-wrap">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
-              </svg>
-              <input class="search" id="searchInput" type="search" aria-label="Search reports" placeholder="Search the archive" autocomplete="off" />
-            </label>
-            <div class="filters" role="group" aria-label="Filter by tag" id="filters"></div>
-          </div>
           <div class="articles" id="articleList"></div>
           <div class="empty" id="emptyState">No entries match that filter.</div>
         </div>
@@ -252,6 +269,6 @@
       <a href="mailto:tjohns917@outlook.com">Contact</a>
     </span>
   </footer>
-<script src="workstation.js?v=1" defer></script>
-  <script src="cabinet.js?v=desktop" defer></script></body>
+<script src="workstation.js?v=crt-polish" defer></script>
+  <script src="cabinet.js?v=workstation-layout" defer></script></body>
 </html>

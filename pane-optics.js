@@ -1,7 +1,7 @@
 /* Sample the page's pixel wallpaper in screen coordinates. A single transparent
    layer draws the glass behind the real DOM, including the sticky reader. */
 (() => {
-  const paneSelector = '.report-list-item, .report-preview, .terminal:not(.crt-window), .crt-screen';
+  const paneSelector = '.site-header, .report-list-item, .report-preview, .terminal:not(.crt-window), .crt-screen';
   let panes = [...document.querySelectorAll(paneSelector)];
   let panesDirty = false;
   const mobileWallpaper = matchMedia('(max-width: 879px), (hover: none) and (pointer: coarse)');
@@ -28,7 +28,7 @@
     varying vec2 local;
     uniform sampler2D pattern;
     uniform vec2 origin, size, tile, paperOffset;
-    uniform float radius, lightTheme, isCard, selected;
+    uniform float radius, lightTheme, isCard, selected, crtStrength;
     float ink(vec2 p) {
       vec3 rgb = texture2D(pattern, fract(p / tile)).rgb;
       return dot(rgb, vec3(.2126, .7152, .0722));
@@ -43,18 +43,18 @@
       if (outward.x + outward.y < .001)
         outward = q.x > q.y ? vec2(1.,0.) : vec2(0.,1.);
       vec2 n = normalize(outward) * sign(p);
-      float bevel = min(mix(42., 21., isCard), min(halfSize.x, halfSize.y) * .55);
+      float bevel = min(mix(mix(42., 21., isCard), 18., crtStrength), min(halfSize.x, halfSize.y) * .55);
       float t = clamp(depth / bevel, 0., 1.);
       float slope = 1. - smoothstep(0., 1., t);
       // Snell's law gives the lateral travel through a convex glass lip.
-      float angle = slope * 1.19;
+      float angle = slope * mix(1.19, .74, crtStrength);
       float travel = slope == 0. ? 0. : tan(angle - asin(sin(angle) / 1.50)) * bevel * 1.8;
       vec2 norm = p / halfSize;
       // A slightly domed face magnifies the grid. Magnification grows
       // toward the shoulders, bending lines that intersect the long sides.
-      vec2 dome = p * (.035 + .075 * dot(norm, norm) + .09 * slope);
+      vec2 dome = p * (.035 + .075 * dot(norm, norm) + .09 * slope) * mix(1., .32, crtStrength);
       vec2 source = origin + paperOffset + local - n * travel - dome;
-      float fringe = slope * 1.35;
+      float fringe = slope * mix(.78, .16, crtStrength);
       float centerInk = ink(source);
       vec3 sampleInk = vec3(centerInk);
       if (fringe > 0.) sampleInk = vec3(ink(source + n * fringe), centerInk, ink(source - n * fringe));
@@ -62,12 +62,12 @@
       vec3 base = mix(vec3(.079,.126,.107), vec3(.951,.969,.933), lightTheme);
       vec3 tint = mix(vec3(.70,.94,.81), vec3(.14,.33,.23), lightTheme);
       base += mix(.042, -.036, lightTheme) * selected * vec3(.62,1.,.67);
-      vec3 transmission = clamp(sampleInk * mix(mix(.28,.20,isCard), 1.65, shoulder), 0., .93);
+      vec3 transmission = clamp(sampleInk * mix(mix(.28,.20,isCard), mix(1.22, .58, crtStrength), shoulder), 0., .93);
       vec3 color = mix(base, tint, transmission);
       float key = dot(n, normalize(vec2(-.57,-.82)));
       float rim = exp(-pow((depth - 1.8) / 1.35, 2.));
       float inner = exp(-pow((t - .42) / .16, 2.));
-      color += (.045 * slope + rim * .29) * max(key, 0.);
+      color += (.045 * slope + rim * mix(.21, .13, crtStrength)) * max(key, 0.);
       color += inner * .043 * max(-key, 0.);
       gl_FragColor = vec4(color, 1.);
     }`;
@@ -91,10 +91,11 @@
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(['viewport','origin','size','pattern','tile','paperOffset','radius',
-    'lightTheme','isCard','selected'].map(name => [name, gl.getUniformLocation(program,name)]));
+    'lightTheme','isCard','selected','crtStrength'].map(name => [name, gl.getUniformLocation(program,name)]));
   const texture = gl.createTexture();
   const art = new Image();
   const monitor = document.querySelector('.crt-screen');
+  const localPanes = new Set([monitor, document.querySelector('.site-header')]);
   const mobileSurfaces = new Map();
   const mobileSamples = new WeakMap();
   let frame = 0;
@@ -109,18 +110,19 @@
     gl.viewport(0, 0, w, h);
   }
 
-  function drawPane({card, rim, selected}, x, y, width, height) {
+  function drawPane({card, rim, selected, crtStrength = 0}, x, y, width, height) {
     gl.uniform2f(u.origin, x, y);
     gl.uniform2f(u.size, width, height);
     gl.uniform1f(u.radius, Math.min(rim, width / 2, height / 2));
     gl.uniform1f(u.isCard, card ? 1 : 0);
     gl.uniform1f(u.selected, selected ? 1 : 0);
+    gl.uniform1f(u.crtStrength, crtStrength);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  function clearMobileSurfaces(keepMonitor = false) {
+  function clearMobileSurfaces(keepLocal = false) {
     for (const [pane, surface] of mobileSurfaces) {
-      if (keepMonitor && pane === monitor) continue;
+      if (keepLocal && localPanes.has(pane)) continue;
       surface.canvas.remove();
       pane.classList.remove('optical-pane-ready');
       mobileSamples.delete(pane);
@@ -128,7 +130,7 @@
     }
   }
 
-  function drawClipped({pane, width, height, x, y, rim, selected, card}, ratio, tile, theme) {
+  function drawClipped({pane, width, height, x, y, rim, selected, card, crtStrength}, ratio, tile, theme) {
     let surface = mobileSurfaces.get(pane);
     if (!surface) {
       const canvas = document.createElement('canvas');
@@ -149,7 +151,7 @@
     const bottom = pane === monitor ? h : Math.min(h, Math.ceil((innerHeight + overscan - y) * ratio));
     const rows = bottom - top;
     if (rows <= 0) return;
-    const sample = [Math.round(x * 4), Math.round(y * 4), w, h, tile, ratio, theme, selected, rim, top, bottom].join('/');
+    const sample = [Math.round(x * 4), Math.round(y * 4), w, h, tile, ratio, theme, selected, rim, top, bottom, crtStrength].join('/');
     if (mobileSamples.get(pane) === sample) return;
     resizeBuffer(width, height, ratio, true);
     gl.enable(gl.SCISSOR_TEST);
@@ -157,7 +159,7 @@
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.viewport, width, height);
     gl.uniform2f(u.paperOffset, x, y);
-    drawPane({card, rim, selected}, 0, 0, width, height);
+    drawPane({card, rim, selected, crtStrength}, 0, 0, width, height);
     gl.disable(gl.SCISSOR_TEST);
     if (surface.canvas.width !== w) surface.canvas.width = w;
     if (surface.canvas.height !== h) surface.canvas.height = h;
@@ -199,6 +201,7 @@
         x: rect.left + pane.clientLeft, y: rect.top + pane.clientTop,
         rim: parseFloat(getComputedStyle(pane).borderTopLeftRadius) || 0,
         card: pane.classList.contains('report-list-item'),
+        crtStrength: pane === monitor ? (pane.closest('.desk-dialog') ? 1 : .64) : 0,
         selected: pane.hasAttribute('aria-current')
       });
     }
@@ -212,17 +215,20 @@
     }
 
     clearMobileSurfaces(true);
-    const screen = visible.find(item => item.pane === monitor);
-    const screenRedrawn = screen?.width && screen.height && drawClipped(screen, ratio, tileWidth, theme);
+    let localRedrawn = false;
+    for (const item of visible) {
+      if (localPanes.has(item.pane) && item.width && item.height &&
+          drawClipped(item, ratio, tileWidth, theme)) localRedrawn = true;
+    }
 
     const width = layer.clientWidth, height = layer.clientHeight;
     if (!width || !height) return;
-    const reports = visible.filter(({pane, rect}) => pane !== monitor && rect.bottom > 0 && rect.top < height);
+    const reports = visible.filter(({pane, rect}) => !localPanes.has(pane) && rect.bottom > 0 && rect.top < height);
     const sample = JSON.stringify([width, height, ratio, tileWidth, theme, reports.map(({rect, rim, selected, card}) =>
       [rect.left, rect.top, rect.width, rect.height, rim, selected, card])]);
     // The default framebuffer is discarded after compositing, so only reuse
     // the displayed image when no other draw changed this canvas.
-    if (!screenRedrawn && desktopSample === sample) return;
+    if (!localRedrawn && desktopSample === sample) return;
     desktopSample = sample;
     resizeBuffer(width, height, ratio);
     gl.clear(gl.COLOR_BUFFER_BIT);
