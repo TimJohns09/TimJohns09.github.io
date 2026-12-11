@@ -59,10 +59,12 @@
       vec3 sampleInk = vec3(centerInk);
       if (fringe > 0.) sampleInk = vec3(ink(source + n * fringe), centerInk, ink(source - n * fringe));
       float shoulder = 1. - smoothstep(.35, 1., t);
-      vec3 base = mix(vec3(.079,.126,.107), vec3(.951,.969,.933), lightTheme);
-      vec3 tint = mix(vec3(.70,.94,.81), vec3(.14,.33,.23), lightTheme);
-      base += mix(.042, -.036, lightTheme) * selected * vec3(.62,1.,.67);
-      vec3 transmission = clamp(sampleInk * mix(mix(.28,.20,isCard), mix(1.22, .58, crtStrength), shoulder), 0., .93);
+      // Keep the monitor dark behind its light desktop shortcuts.
+      float paperLight = crtStrength > 0. ? 0. : lightTheme;
+      vec3 base = mix(vec3(.079,.126,.107), vec3(.951,.969,.933), paperLight);
+      vec3 tint = mix(vec3(.70,.94,.81), vec3(.14,.33,.23), paperLight);
+      base += mix(.072, -.065, lightTheme) * selected * vec3(.62,1.,.67);
+      vec3 transmission = clamp(sampleInk * mix(mix(.17,.14,isCard), mix(1.08, .58, crtStrength), shoulder), 0., .93);
       vec3 color = mix(base, tint, transmission);
       float key = dot(n, normalize(vec2(-.57,-.82)));
       float rim = exp(-pow((depth - 1.8) / 1.35, 2.));

@@ -216,7 +216,7 @@ function renderFilters() {
   const tags = ['ALL', ...new Set(entries.flatMap(entry => entry.tags))];
 
   if (!$('#filters').children.length) $('#filters').innerHTML = tags
-    .map(tag => `<button class="filter ${tag === state.filter ? 'active' : ''}" type="button" data-filter="${escapeHtml(tag)}" aria-pressed="${tag === state.filter}">${escapeHtml(tag)}</button>`)
+    .map(tag => `<button class="filter ${tag === state.filter ? 'active' : ''}" type="button" data-filter="${escapeHtml(tag)}" aria-pressed="${tag === state.filter}">${escapeHtml(tag === 'AI/ML' ? tag : tag.toLowerCase())}</button>`)
     .join('');
   $$('.filter').forEach(button => {
     const active = button.dataset.filter === state.filter;
