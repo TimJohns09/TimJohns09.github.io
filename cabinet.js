@@ -72,10 +72,9 @@
       if (featuredIndex >= 0) readPost(featuredIndex);
       return;
     }
-    if (name === 'globe' || name === 'cover') {
-      switchScreen(name==='globe');
+    if (name === 'globe') {
       [...active].forEach(win => close(win,false));
-      screen.querySelector(name==='globe'?'.globe-view':'.screenprint').focus({preventScroll:true});
+      screen.querySelector('.globe-view').focus({preventScroll:true});
       return;
     }
     const win = windows.find(w => w.dataset.window === (name === 'contact' ? 'profile' : name));
@@ -208,6 +207,7 @@
     files.hidden=false;preview.hidden=true;files.children[currentFile].focus({preventScroll:true});
   };
   function readPost(index) {
+    if(dialog.open){restoreExpandFocus=false;dialog.close();}
     openArchiveEntry(index);
   }
   preview.querySelector('.desk-read').onclick=()=>readPost(currentFile);
@@ -226,8 +226,8 @@
   tick();
   function openLink(hash){
     if(!['#contact','#about','#terminal'].includes(hash))return;
-    faceFront();if(!dialog.open)expand.click();openApp(hash==='#contact'?'contact':'profile',launch);
-
+    faceFront();openApp(hash==='#contact'?'contact':'profile',launch);
+    scene.scrollIntoView({block:'center'});
   }
   document.addEventListener('click',e=>{
     const link=e.target.closest('a[href^="#"]');
@@ -235,7 +235,4 @@
   });
   window.addEventListener('hashchange',()=>openLink(location.hash));
   if(location.hash)openLink(location.hash);
-  document.querySelectorAll('a[href="#about"],a[href="#contact"]').forEach(link=>{
-    link.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation();openLink(link.hash)});
-  });
 })();

@@ -1,7 +1,7 @@
 /* Sample the page's pixel wallpaper in screen coordinates. A single transparent
    layer draws the glass behind the real DOM, including the sticky reader. */
 (() => {
-  const paneSelector = '.site-header, .crt-screen';
+  const paneSelector = '.site-header, .report-list-item, .report-preview, .terminal:not(.crt-window), .crt-screen';
   let panes = [...document.querySelectorAll(paneSelector)];
   let panesDirty = false;
   const mobileWallpaper = matchMedia('(max-width: 879px), (hover: none) and (pointer: coarse)');
@@ -207,11 +207,11 @@
         selected: pane.hasAttribute('aria-current')
       });
     }
-    if (mobile || panes.every(pane => localPanes.has(pane))) {
+    if (mobile) {
       desktopSample = '';
       document.documentElement.classList.remove('optics-ready');
       for (const item of visible) {
-        if (item.width && item.height) drawClipped(item, mobile ? 1 : ratio, tileWidth, theme);
+        if (item.width && item.height) drawClipped(item, Math.min(ratio, 1), tileWidth, theme);
       }
       return;
     }

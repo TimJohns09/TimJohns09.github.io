@@ -173,13 +173,25 @@ const state = {
   renderedItems: new Set()
 };
 
+const PY_KEYWORDS = new Set([
+  'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
+  'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from',
+  'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass',
+  'raise', 'return', 'try', 'while', 'with', 'yield'
+]);
+
+const PY_BUILTINS = new Set([
+  'bytes', 'dict', 'enumerate', 'Exception', 'filter', 'float', 'int', 'len', 'list',
+  'map', 'open', 'print', 'range', 'set', 'str', 'sum', 'tuple', 'type', 'zip'
+]);
+
 function setTheme(theme) {
   state.theme = theme;
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('theme', theme); } catch {}
 
   const toggle = $('#themeToggle');
-  toggle.innerHTML = ICONS[theme === 'dark' ? 'sun' : 'moon'];
+  toggle.innerHTML = ICONS[theme === 'dark' ? 'moon' : 'sun'];
   toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
 }
 
@@ -242,6 +254,281 @@ function entryMatches(entry) {
     (!state.search || haystack.includes(state.search.toLowerCase()));
 }
 
+function renderPapers() {
+  const visible = archiveEntries.filter(({ entry }) => entryMatches(entry));
+
+  if (visible.length && !visible.some(({ index }) => index === state.selectedIndex)) {
+    state.selectedIndex = visible[0].index;
+  }
+
+  if (!$('#articleList').children.length) $('#articleList').innerHTML = archiveEntries.map(({ entry, index }) => {
+    return `
+      <button class="report-list-item glass-surface ${index === state.selectedIndex ? 'active' : ''}" type="button" data-select-entry="${index}" ${index === state.selectedIndex ? 'aria-current="true"' : ''}>
+        <span class="report-list-icon" aria-hidden="true">${entry.kind === 'pdf' ? ICONS.file : '›_'}</span>
+        <span class="report-list-copy">
+          <span class="entry-meta">
+            <span class="date">${escapeHtml(entry.date)}</span>
+            ${entry.tags.map(tag => `<span class="tag ${tagClass(tag)}">${escapeHtml(tagLabel(tag))}</span>`).join('')}
+          </span>
+          <strong>${escapeHtml(entry.title)}</strong>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  const buttons = $$('.report-list-item');
+  const buttonsByIndex = new Map(buttons.map(button => [Number(button.dataset.selectEntry), button]));
+  const inline = inlineReader.matches;
+  for (const button of buttons) {
+    const index = Number(button.dataset.selectEntry);
+    const selected = index === state.selectedIndex && (!inline || openInlineIndex === index);
+    button.hidden = !entryMatches(entries[index]);
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+    button.setAttribute('aria-controls', 'reportPreview');
+    if (inline) button.setAttribute('aria-expanded', String(selected));
+    else button.removeAttribute('aria-expanded');
+  }
+  const preview = $('#reportPreview');
+  const show = visible.length > 0 && (!inline || openInlineIndex === state.selectedIndex);
+  preview.hidden = !show;
+  if (inline && show) {
+    const position = visible.findIndex(item => item.index === state.selectedIndex);
+    const rowEnd = pairedCards.matches && position % 2 === 0 ? Math.min(position + 1, visible.length - 1) : position;
+    const last = buttonsByIndex.get(visible[rowEnd].index);
+    if (last.nextElementSibling !== preview) last.after(preview);
+  } else if (preview.parentElement !== $('.reports-workspace')) {
+    $('.reports-workspace').append(preview);
+  }
+
+  $('#reportCount').textContent = `${visible.length} published entr${visible.length === 1 ? 'y' : 'ies'}`;
+  $('#emptyState').style.display = visible.length ? 'none' : 'block';
+
+  if (show) {
+    renderSelectedReport(state.selectedIndex);
+  } else {
+    cancelPreview();
+    preview.replaceChildren();
+    openInlineIndex = null;
+    $('#reportPreview').removeAttribute('data-index');
+  }
+}
+
+let previewTask = null;
+let previewObserver = null;
+let pdfLibrary = null;
+
+function loadPdfLibrary() {
+  if (!pdfLibrary) {
+    pdfLibrary = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      script.onerror = () => {
+        pdfLibrary = null;
+        reject(new Error('Could not load PDF renderer'));
+      };
+      document.head.append(script);
+    });
+  }
+  return pdfLibrary;
+}
+
+function cancelPreview() {
+  previewObserver?.disconnect();
+  previewObserver = null;
+  previewTask?.destroy().catch(() => {});
+  previewTask = null;
+}
+
+function renderSelectedReport(index) {
+  const preview = $('#reportPreview');
+  const entry = entries[index];
+
+  if (!entry || preview.dataset.index === String(index)) return;
+
+  const isCode = entry.kind === 'code';
+  const viewerClass = isCode ? 'code-viewer' : 'pdf-viewer';
+  const typeLabel = isCode ? 'PYTHON SOURCE' : 'PDF DOCUMENT';
+
+  cancelPreview();
+  preview.dataset.index = String(index);
+  preview.innerHTML = `
+    <div class="report-preview-head">
+      <div class="entry-meta">
+        <span class="date">${escapeHtml(entry.date)}</span>
+        ${entry.tags.map(tag => `<span class="tag ${tagClass(tag)}">${escapeHtml(tagLabel(tag))}</span>`).join('')}
+      </div>
+      <span class="report-preview-type">${typeLabel}</span>
+      <h3>${escapeHtml(entry.title)}</h3>
+      <p>${escapeHtml(isCode ? entry.desc.split('\n\n')[0].split(/(?<=\.)\s/)[0] : entry.desc)}</p>
+      ${isCode ? `<details class="report-context"><summary>Read project notes</summary><p>${escapeHtml(entry.desc).replace(/\n\n/g, '<br><br>')}</p></details>` : ''}
+    </div>
+    <div class="pdf-bar report-preview-bar">
+      <div class="file-name">${ICONS.file}<span>${escapeHtml(entry.file)}</span></div>
+      <div class="pdf-actions">
+        <span class="pages" id="pages-${index}"></span>
+        <a href="${escapeHtml(entry.url)}" class="pdf-btn" download>${ICONS.download}<span>Download</span></a>
+      </div>
+    </div>
+    <div class="report-preview-document ${viewerClass}" id="viewer-${index}">
+      <div class="loading"><div class="spinner"></div><span>Opening report...</span></div>
+    </div>
+  `;
+
+  const wrapper = $(`#viewer-${index}`);
+  const open = () => isCode ? renderCode(entry.url, wrapper, index) : renderPdf(entry.url, wrapper, index);
+  if ('IntersectionObserver' in window) {
+    previewObserver = new IntersectionObserver(([item], observer) => {
+      if (!item.isIntersecting || !wrapper.isConnected) return;
+      observer.disconnect();
+      open();
+    }, { rootMargin: '160px' });
+    previewObserver.observe(wrapper);
+  } else {
+    open();
+  }
+}
+
+function toggleArticle(article) {
+  const index = Number(article.dataset.index);
+  const head = $('.entry-head', article);
+  const expanded = article.classList.toggle('expanded');
+
+  head.setAttribute('aria-expanded', String(expanded));
+
+  if (expanded && !state.renderedItems.has(index)) {
+    state.renderedItems.add(index);
+
+    const entry = entries[index];
+    const wrapper = $(`#viewer-${index}`);
+
+    if (entry.kind === 'code') {
+      renderCode(entry.url, wrapper, index);
+    } else {
+      renderPdf(entry.url, wrapper, index);
+    }
+  }
+}
+
+async function renderPdf(url, wrapper, index) {
+  try {
+    const pdfjs = await loadPdfLibrary();
+    if (!wrapper.isConnected) return;
+    const task = pdfjs.getDocument({ url, isEvalSupported: false });
+    previewTask = task;
+    const pdf = await task.promise;
+    if (!wrapper.isConnected) { pdf.destroy(); return; }
+    const maxWidth = Math.min(Math.max(wrapper.clientWidth - 44, 260), 980);
+
+    wrapper.innerHTML = '';
+    $(`#pages-${index}`).textContent = `${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}`;
+
+    const previewPages = Math.min(pdf.numPages, 3);
+
+    for (let pageNumber = 1; pageNumber <= previewPages; pageNumber++) {
+      if (!wrapper.isConnected) { pdf.destroy(); return; }
+      const page = await pdf.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: maxWidth / baseViewport.width });
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+
+      canvas.width = Math.floor(viewport.width * scale);
+      canvas.height = Math.floor(viewport.height * scale);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      await page.render({
+        canvasContext: context,
+        transform: scale !== 1 ? [scale, 0, 0, scale, 0, 0] : null,
+        viewport
+      }).promise;
+
+      wrapper.appendChild(canvas);
+    }
+
+    if (pdf.numPages > previewPages) {
+      wrapper.insertAdjacentHTML('beforeend', `
+        <div class="preview-limit">Previewing the first ${previewPages} of ${pdf.numPages} pages. Use Download for the complete paper.</div>
+      `);
+    }
+    pdf.destroy();
+    if (previewTask === task) previewTask = null;
+  } catch (err) {
+    if (!wrapper.isConnected) return;
+    console.error(err);
+    wrapper.innerHTML = '<div class="loading"><span>Failed to load document. Use the Download link above.</span></div>';
+    $(`#pages-${index}`).textContent = 'preview failed';
+  }
+}
+
+function highlightPython(code) {
+  const tokenPattern = /(@[A-Za-z_]\w*|#[^\n]*|[rRuUbBfF]{0,2}(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)/g;
+  let html = '';
+  let lastIndex = 0;
+
+  code.replace(tokenPattern, (token, ...args) => {
+    const offset = args[args.length - 2];
+    html += escapeHtml(code.slice(lastIndex, offset));
+
+    let className = '';
+
+    if (token.startsWith('#')) {
+      className = 'py-comment';
+    } else if (token.startsWith('@')) {
+      className = 'py-decorator';
+    } else if (/^[rRuUbBfF]{0,2}["']/.test(token)) {
+      className = 'py-string';
+    } else if (/^\d/.test(token)) {
+      className = 'py-number';
+    } else if (PY_KEYWORDS.has(token)) {
+      className = 'py-keyword';
+    } else if (PY_BUILTINS.has(token)) {
+      className = 'py-builtin';
+    }
+
+    html += className ? `<span class="${className}">${escapeHtml(token)}</span>` : escapeHtml(token);
+    lastIndex = offset + token.length;
+    return token;
+  });
+
+  return html + escapeHtml(code.slice(lastIndex));
+}
+
+async function renderCode(url, wrapper, index) {
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const code = await response.text();
+    if (!wrapper.isConnected) return;
+    const isPython = url.toLowerCase().endsWith('.py');
+
+    wrapper.classList.toggle('python-highlight', isPython);
+    wrapper.innerHTML = isPython ? highlightPython(code) : escapeHtml(code);
+    $(`#pages-${index}`).textContent = `${code.split(/\r\n|\r|\n/).length} lines`;
+  } catch (err) {
+    if (!wrapper.isConnected) return;
+    console.warn(`Could not fetch ${url}:`, err);
+    wrapper.innerHTML = `
+      <object class="code-frame" data="${escapeHtml(url)}" type="text/plain">
+        <div class="loading"><span>Failed to load source. Use the Download link above.</span></div>
+      </object>
+    `;
+    $(`#pages-${index}`).textContent = 'source preview';
+  }
+}
+
 async function copyText(text, btn) {
   const label = btn.querySelector('span:last-child');
   const original = label.textContent;
@@ -258,6 +545,25 @@ async function copyText(text, btn) {
       label.textContent = original;
     }, 2200);
   }
+}
+
+function illuminateArticle(button, event) {
+  if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches || !button.animate) return;
+  const bounds = button.getBoundingClientRect();
+  const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
+  const y = event.detail ? event.clientY - bounds.top : bounds.height / 2;
+  button.querySelector('.article-light')?.remove();
+  const light = document.createElement('span');
+  light.className = 'article-light';
+  light.setAttribute('aria-hidden', 'true');
+  light.style.setProperty('--light-x', x + 'px');
+  light.style.setProperty('--light-y', y + 'px');
+  button.append(light);
+  const pulse = light.animate(
+    [{ opacity: 0 }, { opacity: 1, offset: .10 }, { opacity: .55, offset: .36 }, { opacity: 0 }],
+    { duration: 720, easing: 'ease-out' }
+  );
+  pulse.onfinish = pulse.oncancel = () => light.remove();
 }
 
 document.addEventListener('click', event => {
@@ -282,6 +588,22 @@ document.addEventListener('click', event => {
     state.filter = filter.dataset.filter;
     renderFilters();
     renderPapers();
+  }
+
+  const reportItem = event.target.closest('[data-select-entry]');
+
+  if (reportItem) {
+    illuminateArticle(reportItem, event);
+    const index = Number(reportItem.dataset.selectEntry);
+    openInlineIndex = inlineReader.matches && openInlineIndex === index ? null : index;
+    state.selectedIndex = index;
+    renderPapers();
+  }
+
+  const articleToggle = event.target.closest('.entry-head, .article-toggle');
+
+  if (articleToggle) {
+    toggleArticle(articleToggle.closest('.entry-card'));
   }
 
   const keyToggle = event.target.closest('[data-toggle-key]');
@@ -313,6 +635,12 @@ document.addEventListener('keydown', event => {
     tabs[index].click();
     tabs[index].focus();
   }
+  const target = event.target.closest('.article-toggle');
+
+  if (target && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    toggleArticle(target.closest('.entry-card'));
+  }
 });
 
 $('#themeToggle').addEventListener('click', () => {
@@ -329,16 +657,21 @@ $('#searchInput').addEventListener('input', event => {
 
 
 const inlineReader = matchMedia('(max-width: 879px)');
-function orientTabs() {
+const pairedCards = matchMedia('(min-width: 600px) and (max-width: 879px)');
+let openInlineIndex = null;
+function adaptArchive() {
   $('.tabs').setAttribute('aria-orientation', inlineReader.matches ? 'horizontal' : 'vertical');
+  renderPapers();
 }
-inlineReader.addEventListener('change', orientTabs);
-orientTabs();
+inlineReader.addEventListener('change', adaptArchive);
+pairedCards.addEventListener('change', renderPapers);
 
 setTheme(state.theme);
 renderTerminalIndex();
 renderFilters();
 renderPgpKeys();
+adaptArchive();
+
 const postPermalinks = {
   "post-dual-ec": "Dual_EC-1.pdf",
   "post-bitcoin-quantum": "Johns_Bitcoin_Quantum_Divide.pdf",
@@ -351,8 +684,21 @@ function openLinkedPost() {
   if (index < 0) return;
   openArchiveEntry(index);
 }
+function openArchiveEntry(index) {
+  state.filter = 'ALL';
+  state.search = '';
+  $('#searchInput').value = '';
+  state.selectedIndex = index;
+  openInlineIndex = index;
+  renderFilters();
+  renderPapers();
+  const preview = $('#reportPreview');
+  preview.tabIndex = -1;
+  preview.focus({ preventScroll: true });
+  preview.scrollIntoView({ block: 'start' });
+}
 window.addEventListener('hashchange', openLinkedPost);
-
+openLinkedPost();
 
 // Contact links open the contact panel before following their anchor.
 $$('a[href="#contact"]').forEach(link => link.addEventListener('click', () => {
