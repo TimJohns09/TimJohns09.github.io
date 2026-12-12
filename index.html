@@ -14,9 +14,14 @@
 
   <meta name="theme-color" content="#0d1616" />
   <link rel="stylesheet" href="archive.css?v=editorial-1" />
-  <script src="script.js?v=editorial-1" defer></script>
-  <script src="pane-optics.js?v=editorial-1" defer></script>
+  <link rel="stylesheet" href="cover.css?v=journal-1" />
+  <script src="script.js?v=journal-1" defer></script>
+  <script src="art.js?v=journal-1" defer></script>
+  <script src="journal.js?v=journal-1" defer></script>
+  <script src="pane-optics.js?v=journal-1" defer></script>
   <script src="globe.js?v=crt-detail" defer></script>
+  <script src="workstation.js?v=crt-polish" defer></script>
+  <script src="cabinet.js?v=journal-1" defer></script>
 </head>
 
 <body id="top">
@@ -37,40 +42,46 @@
     </defs>
   </svg>
   <a class="skip-link" href="#reports">Skip to posts</a>
-  <header class="site-header glass-surface">
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a class="brand" href="#top" aria-label="Tim Johns home">Tim Johns</a>
-      <div class="nav-links">
-        <a href="#reports">Blog</a>
-        <a href="#about">About me</a>
-        <a href="#contact">Contact</a>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme"></button>
-      </div>
+  <header class="mast">
+    <a class="signature" href="#top" aria-label="Tim Johns home">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M15 0h6v9h6V3h6v9h-6v3h9v6h-9v6h6v6h-9v-6h-3v9h-6v-9H9v6H3v-9h6v-3H0v-6h9V9H3V3h9v6h3Z"/>
+        <path fill="var(--bg)" d="M13 13h10v10H13Z"/><path fill="var(--annotation)" d="M15 15h6v6h-6Z"/>
+      </svg>
+      Tim Johns <i>Security blog</i>
+    </a>
+    <div class="site-header glass-surface">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#reports">Research</a><a href="#about">About me</a><a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="utilities">
+      <button class="quick-find" aria-label="Search research" title="Search research (/)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle color theme"></button>
+      <button class="menu-opener" aria-label="Open navigation" aria-expanded="false" aria-controls="compact-nav"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg></button>
+    </div>
+    <nav hidden id="compact-nav" aria-label="Menu" class="glass">
+      <a href="#reports">Research</a><a href="#about">About me</a><a href="#contact">Contact</a>
     </nav>
   </header>
   <main>
-    <section class="hero" aria-labelledby="heroTitle">
+    <section class="hero" aria-label="Featured research">
+      <div class="engraving" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow">
-          <svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
-            <path d="M0 6h4v4H0zM5 1h4v4H5zM5 11h4v4H5zM10 6h4v4h-4zM15 1h4v4h-4zM15 11h4v4h-4z"/>
-          </svg>
-          Applied cryptography
-        </p>
-        <h1 id="heroTitle">Security <em>blog.</em></h1>
-        <p class="hero-lede">Research on cryptography, privacy, and the systems we trust.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#reports">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/></svg>
-            Browse posts
-          </a>
-          <a class="about-link" href="#about">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
-            About me
-          </a>
+        <div class="issue"><span class="spark" aria-hidden="true"></span>Featured paper <span class="hair"></span> <span id="featureDate"></span></div>
+        <div aria-live="polite" aria-atomic="true"><h1 id="heroTitle"></h1>
+        <p id="deck"></p></div>
+        <div class="story-nav">
+          <button type="button" class="read-story" id="readStory"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Read paper</button>
+          <div class="pager" role="group" aria-label="Featured papers">
+            <button type="button" aria-label="Previous paper" id="prev"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <span class="pages-no"><b>01</b> / 03</span>
+            <button type="button" aria-label="Next paper" id="next"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+          </div>
         </div>
       </div>
       <figure class="globe-figure">
+
         <div class="crt-scene" id="about"><canvas class="workstation-model" aria-hidden="true"></canvas><div class="crt-cabinet" role="group" aria-label="Vintage workstation">
           <div class="machine-part keyboard-shell" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-top"></i><i class="part-bottom"></i><i class="part-left"></i><i class="part-right"></i></div>
           <div class="machine-part bezel-band" aria-hidden="true"><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
@@ -89,7 +100,7 @@
               <time class="desk-clock" aria-label="Local time"></time>
             </header>
             <nav id="desk-menu" class="desk-menu" aria-label="Workspace applications" hidden>
-              <button data-app="globe">Globe</button><button data-app="files">Archive</button>
+              <button data-app="globe">Globe</button><button data-app="cover">Cover art</button><button data-app="files">Archive</button>
               <button type="button" data-app="featured">Featured paper</button>
               <button data-app="profile">About me</button><button data-app="notes">Notes</button><button data-app="contact">Contact</button>
             </nav>
@@ -101,7 +112,8 @@
             <button type="button" class="desk-feature" data-app="featured" aria-label="Read Bitcoin’s Quantum Divide">
               <i class="desk-paper-icon" aria-hidden="true"></i><span>Bitcoin’s<br>Quantum Divide</span>
             </button>
-            <div class="globe-stage">
+            <button type="button" class="screenprint" aria-label="Open featured paper"><svg aria-hidden="true" viewBox="0 0 320 180"></svg></button>
+              <div class="globe-stage" hidden>
               <img class="globe-poster" src="assets/earth-poster.png" width="180" height="120" alt="A pixelated globe">
               <canvas class="globe-view" hidden aria-label="Interactive world map. Arrow keys rotate, plus and minus zoom."></canvas>
               <div class="globe-pins"></div>
@@ -228,13 +240,13 @@
           </div>
           <span class="globe-coordinates" aria-live="polite"></span>
         </div><figcaption class="turntable">
-          <div class="turn-dial">
+          <button class="globe-switch" aria-label="Show globe" title="Show globe"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 12h18M12 3a9 9 0 1 0 .01 0M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"/></svg></button><div class="turn-dial">
             <label for="case-angle">Rotate</label><input id="case-angle" type="range" min="-180" max="180" step="1" value="-23">
             <output for="case-angle" aria-live="off">−23°</output>
           </div>
           <div class="turn-actions">
-            <button class="turn-front" type="button"><span aria-hidden="true">↺</span> Front</button>
-            <button class="desk-expand" type="button" aria-haspopup="dialog" aria-controls="workstation-desktop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg> Expand screen</button>
+            <button class="turn-front" title="Face front" aria-label="Front" type="button"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+            <button class="desk-expand" aria-label="Expand screen" type="button" aria-haspopup="dialog" aria-controls="workstation-desktop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg> <span>Expand</span></button>
           </div>
         </figcaption>
         <dialog class="desk-dialog" id="workstation-desktop" aria-labelledby="desk-title">
@@ -249,29 +261,30 @@
     </section>
     <section class="reports-section" id="reports" aria-labelledby="reportsTitle">
       <div class="section-header">
-        <h2 id="reportsTitle">Post archive</h2>
-        <span class="section-count" id="reportCount">8 published entries</span>
-        <div class="controls" role="group" aria-label="Report controls">
-          <div class="filters" role="group" aria-label="Filter by tag" id="filters"></div>
-          <label class="search-wrap">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            <input class="search" id="searchInput" type="search" aria-label="Search reports" placeholder="Search the archive" autocomplete="off" />
-          </label>
-        </div>
+        <h2 id="reportsTitle">Research index</h2><span id="reportCount" aria-live="polite"></span>
+        <div class="filters" role="group" aria-label="Filter by tag" id="filters"></div>
+        <label class="search-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <input class="search" id="searchInput" type="search" aria-label="Search reports" placeholder="Search" autocomplete="off" />
+        </label>
       </div>
-      <div class="reports-workspace">
-        <div class="report-browser">
-          <div class="articles" id="articleList"></div>
-          <div class="empty" id="emptyState">No entries match that filter.</div>
-        </div>
-        <section class="report-preview glass-surface" id="reportPreview" aria-live="polite" aria-label="Selected report preview"></section>
+      <div class="report-browser">
+        <div id="articleList"></div>
+        <div id="emptyState" hidden>No matching research. <button type="button">Clear filters</button></div>
       </div>
     </section>
-
   </main>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="reader-inner">
+      <button id="close-reader" autofocus aria-label="Close paper"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+      <div class="reader-art" aria-hidden="true"></div>
+      <div class="reader-text">
+        <p id="reader-info"></p><h2 id="reader-title"></h2>
+        <p id="abstract"></p>
+        <div id="reader-actions"></div>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer glass-surface">
     <span><strong>Tim Johns</strong> · Security blog and applied cryptography</span>
@@ -280,6 +293,5 @@
       <a href="mailto:tjohns917@outlook.com">Contact</a>
     </span>
   </footer>
-<script src="workstation.js?v=crt-polish" defer></script>
-  <script src="cabinet.js?v=workstation-layout" defer></script></body>
+</body>
 </html>
