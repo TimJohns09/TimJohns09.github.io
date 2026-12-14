@@ -1,285 +1,559 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Tim Johns Cyber Blog and Portfolio — applied cryptography, malware analysis, network security, PDFs, code, and PGP keys." />
-  <title>Tim Johns · Security Blog</title>
-  <script>
-    try {
-      const theme = localStorage.getItem('theme');
-      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-    } catch {}
-  </script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tim Johns • Research Workstation</title>
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+    <meta
+      name="description"
+      content="Tim Johns’ research on applied cryptography, privacy and network security. Explore reports, projects, and a working retro desktop."
+    />
+    <meta name="theme-color" content="#101615" />
+    <link
+      rel="preload"
+      href="assets/fonts/SpaceGrotesk_700Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" as="image" href="assets/research-pattern-v2.webp" />
+    <link rel="stylesheet" href="archive.css?v=editorial-1" />
+    <link rel="stylesheet" href="lens.css?v=station-1" />
+    <script defer src="script.js?v=station-1"></script>
+    <script defer src="globe.js?v=station-1"></script>
+    <script defer src="workstation.js?v=station-1"></script>
+    <script defer src="cabinet.js?v=station-1"></script>
+    <script defer src="desk.js?v=station-1"></script>
+    <script defer src="glass.js?v=station-1"></script>
+  </head>
+  <body id="top">
+    <canvas id="wall" aria-hidden="true"></canvas><a class="skip-link" href="#reports">Skip to files</a>
+    <div class="studio">
+      <header class="lens system">
+        <a class="wordmark" href="#top" aria-label="Tim Johns home"
+          ><svg viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 2H35V10H22V34H14V10H1ZM1 14H10V22H1ZM26 14H35V27H31V32H26Z"
+            /></svg
+          >Tim Johns</a
+        >
+        <span class="by">Security research</span>
+        <nav id="main-nav" aria-label="Main navigation">
+          <a href="#reports">Files</a><a href="#about">About me</a><a href="#contact">Contact</a
+          ><a href="https://github.com/TimJohns09" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+        <button id="themeToggle" aria-label="Switch theme"></button
+        ><button id="menuToggle" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M3 8H21M3 16H21" /></svg>
+        </button>
+      </header>
+      <main class="bench">
+        <figure class="globe-figure" aria-label="Interactive workstation">
+          <div class="crt-scene" id="about">
+            <canvas class="workstation-model" aria-hidden="true"></canvas>
+            <div class="crt-cabinet" role="group" aria-label="Vintage workstation">
+              <div class="machine-part keyboard-shell" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-top"></i
+                ><i class="part-bottom"></i><i class="part-left"></i><i class="part-right"></i>
+              </div>
+              <div class="machine-part bezel-band" aria-hidden="true">
+                <i class="part-left"></i><i class="part-right"></i><i class="part-top"></i
+                ><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part tube-cover" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part swivel-neck" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part stand-foot" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part system-unit" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part rubber-left" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="machine-part rubber-right" aria-hidden="true">
+                <i class="part-front"></i><i class="part-back"></i><i class="part-left"></i
+                ><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i>
+              </div>
+              <div class="case-face case-left"></div>
+              <div class="case-face case-right"></div>
+              <div class="case-face case-top"></div>
+              <div class="case-face case-base"></div>
+              <div class="case-face case-back">
+                <div class="rear-panel"><i></i><b></b></div>
+              </div>
+              <div class="crt-housing">
+                <img class="crt-shell" src="assets/crt-monitor-detail.webp" alt="" fetchpriority="high" />
+                <div class="crt-screen glass-surface" id="terminal">
+                  <header class="desk-bar">
+                    <button
+                      type="button"
+                      class="desk-menu-toggle"
+                      aria-expanded="false"
+                      aria-controls="desk-menu"
+                    >
+                      System ▾
+                    </button>
+                    <time class="desk-clock" aria-label="Local time"></time>
+                  </header>
+                  <nav id="desk-menu" class="desk-menu" aria-label="Workspace applications" hidden>
+                    <button data-app="globe">Globe</button><button data-app="shell">Terminal</button
+                    ><button data-app="files">Archive</button>
+                    <button type="button" data-app="featured">Featured paper</button>
+                    <button data-app="profile">About me</button><button data-app="notes">Notes</button
+                    ><button data-app="contact">Contact</button>
+                  </nav>
+                  <div class="desk-shortcuts" role="group" aria-label="Desktop shortcuts">
+                    <button data-app="files"><i data-icon="folder" aria-hidden="true"></i>Archive</button>
+                    <button data-app="shell">
+                      <i data-icon="terminal" aria-hidden="true"></i>Terminal
+                    </button>
+                    <button data-app="notes"><i data-icon="notes" aria-hidden="true"></i>Notes</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="desk-feature"
+                    data-app="featured"
+                    aria-label="Read Bitcoin’s Quantum Divide"
+                  >
+                    <i class="desk-paper-icon" aria-hidden="true"></i
+                    ><span>Bitcoin’s<br />Quantum Divide</span>
+                  </button>
+                  <canvas id="sky" width="400" height="270" aria-hidden="true"></canvas>
+                  <div class="globe-stage">
+                    <img
+                      class="globe-poster"
+                      src="assets/earth-poster.png"
+                      width="180"
+                      height="120"
+                      alt="A pixelated globe"
+                    />
+                    <canvas
+                      class="globe-view"
+                      tabindex="0"
+                      hidden
+                      aria-label="Interactive world map. Arrow keys rotate, plus and minus zoom."
+                    ></canvas>
+                    <div class="globe-pins"></div>
+                  </div>
+                  <div
+                    class="terminal crt-window desk-window"
+                    data-window="profile"
+                    hidden
+                    id="contact"
+                    aria-label="About me"
+                  >
+                    <div class="terminal-titlebar">
+                      <div class="window-dots" aria-hidden="true">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                      </div>
 
-  <meta name="theme-color" content="#0d1616" />
-  <link rel="stylesheet" href="archive.css?v=editorial-1" />
-  <script src="script.js?v=editorial-1" defer></script>
-  <script src="pane-optics.js?v=editorial-1" defer></script>
-  <script src="globe.js?v=crt-detail" defer></script>
-</head>
+                      <span class="terminal-caption">About me</span>
+                      <button class="desk-size" aria-label="Maximize About me" aria-pressed="false">
+                        □</button
+                      ><button class="crt-close" aria-label="Close About me">×</button>
+                    </div>
+                    <div class="tabs" role="tablist" aria-label="Profile sections">
+                      <button
+                        class="tab active"
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        data-tab="whoami"
+                      >
+                        <svg class="icon" viewBox="0 0 24 24">
+                          <circle cx="12" cy="8" r="4"></circle>
+                          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+                        </svg>
+                        whoami
+                      </button>
+                      <button
+                        class="tab"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab="research"
+                      >
+                        <svg class="icon" viewBox="0 0 24 24">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                          <path d="M14 2v6h6M9 13h6M9 17h4"></path>
+                        </svg>
+                        research
+                      </button>
+                      <button
+                        class="tab"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab="contact"
+                      >
+                        <svg class="icon" viewBox="0 0 24 24">
+                          <path
+                            d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                          ></path>
+                          <path d="m22 6-10 7L2 6"></path>
+                        </svg>
+                        contact
+                      </button>
+                    </div>
 
-<body id="top">
-  <svg class="material-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <!-- Red and green encode the rim normal. Blue selects its sharper optical
-           detail. The reading surface retains only the clear wallpaper. -->
-      <filter id="pane-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="pattern-alpha"/>
-        <feFlood class="pattern-ink" result="ink"/>
-        <feComposite in="ink" in2="pattern-alpha" operator="in" result="pattern"/>
-        <feImage href="data:image/png;base64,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" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="rim"/>
-        <feDisplacementMap in="pattern" in2="rim" scale="68" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-        <feColorMatrix in="rim" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="rim-mask"/>
-        <feComposite in="bent" in2="rim-mask" operator="in" result="edge-detail"/>
-        <feMerge><feMergeNode in="bent"/><feMergeNode in="edge-detail"/></feMerge>
-      </filter>
-    </defs>
-  </svg>
-  <a class="skip-link" href="#reports">Skip to posts</a>
-  <header class="site-header glass-surface">
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a class="brand" href="#top" aria-label="Tim Johns home">Tim Johns</a>
-      <div class="nav-links">
-        <a href="#reports">Blog</a>
-        <a href="#about">About me</a>
-        <a href="#contact">Contact</a>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme"></button>
-      </div>
-    </nav>
-  </header>
-  <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow">
-          <svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
-            <path d="M0 6h4v4H0zM5 1h4v4H5zM5 11h4v4H5zM10 6h4v4h-4zM15 1h4v4h-4zM15 11h4v4h-4z"/>
-          </svg>
-          Applied cryptography
-        </p>
-        <h1 id="heroTitle">Security <em>blog.</em></h1>
-        <p class="hero-lede">Research on cryptography, privacy, and the systems we trust.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#reports">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/></svg>
-            Browse posts
-          </a>
-          <a class="about-link" href="#about">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
-            About me
-          </a>
-        </div>
-      </div>
-      <figure class="globe-figure">
-        <div class="crt-scene" id="about"><canvas class="workstation-model" aria-hidden="true"></canvas><div class="crt-cabinet" role="group" aria-label="Vintage workstation">
-          <div class="machine-part keyboard-shell" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-top"></i><i class="part-bottom"></i><i class="part-left"></i><i class="part-right"></i></div>
-          <div class="machine-part bezel-band" aria-hidden="true"><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part tube-cover" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part swivel-neck" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part stand-foot" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part system-unit" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part rubber-left" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="machine-part rubber-right" aria-hidden="true"><i class="part-front"></i><i class="part-back"></i><i class="part-left"></i><i class="part-right"></i><i class="part-top"></i><i class="part-bottom"></i></div>
-          <div class="case-face case-left"></div><div class="case-face case-right"></div><div class="case-face case-top"></div><div class="case-face case-base"></div><div class="case-face case-back"><div class="rear-panel"><i></i><b></b></div></div>
-          <div class="crt-housing">
-          <img class="crt-shell" src="assets/crt-monitor-detail.webp" alt="" fetchpriority="high">
-          <div class="crt-screen glass-surface" id="terminal">
-            <header class="desk-bar">
-              <button type="button" class="desk-menu-toggle" aria-expanded="false" aria-controls="desk-menu">Workspace ▾</button>
-              <time class="desk-clock" aria-label="Local time"></time>
-            </header>
-            <nav id="desk-menu" class="desk-menu" aria-label="Workspace applications" hidden>
-              <button data-app="globe">Globe</button><button data-app="files">Archive</button>
-              <button type="button" data-app="featured">Featured paper</button>
-              <button data-app="profile">About me</button><button data-app="notes">Notes</button><button data-app="contact">Contact</button>
-            </nav>
-            <div class="desk-shortcuts" role="group" aria-label="Desktop shortcuts">
-              <button data-app="files"><i data-icon="folder" aria-hidden="true"></i>Archive</button>
-              <button data-app="profile"><i data-icon="terminal" aria-hidden="true"></i>About me</button>
-              <button data-app="notes"><i data-icon="notes" aria-hidden="true"></i>Notes</button>
+                    <div class="panel active" id="tab-whoami" role="tabpanel">
+                      <div class="term-body">
+                        <div class="line">
+                          <span class="prompt">tim@research</span><span class="sep"> ~ % </span
+                          ><span class="cmd">whoami</span>
+                        </div>
+                        <p class="terminal-copy">
+                          <span class="val">Tim Johns</span> — I'm Tim Johns, and I graduated from
+                          Washington and Lee University in May 2026 with a bachelor's degree in Computer
+                          Science. I live in Denver, Colorado, where I work as an associate cybersecurity
+                          analyst specializing in applied cryptography. My projects draw on interests
+                          spanning cryptography, malware obfuscation, and open-source anonymity projects
+                          like Tor and I2P. I'm interested in topics such as digital surveillance and
+                          censorship, cyber-related threats to national security, and privacy-focused
+                          software like TailsOS and Qubes. I also enjoy learning about emerging AI/ML
+                          technologies like neuromorphic computing and artificial intelligence.
+                        </p>
+                        <ul class="bio-places">
+                          <li>
+                            <strong>Highlands Ranch, CO</strong
+                            ><span>Applied cryptography and post-quantum security</span>
+                          </li>
+                          <li><strong>Philadelphia, PA</strong></li>
+                          <li>
+                            <strong>Lexington, VA</strong><span>Washington and Lee University</span>
+                          </li>
+                        </ul>
+                        <div class="line final-line">
+                          <span class="prompt">tim@research</span><span class="sep"> ~ % </span
+                          ><span class="cursor"></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="panel" id="tab-research" role="tabpanel">
+                      <div class="term-body">
+                        <div class="line">
+                          <span class="prompt">tim@research</span><span class="sep"> ~ % </span
+                          ><span class="cmd">ls</span> <span class="arg">-la papers/</span>
+                        </div>
+                        <p class="terminal-copy comment" id="terminalSummary"></p>
+                        <div class="terminal-index" id="terminalIndex"></div>
+
+                        <div class="line interest-command">
+                          <span class="prompt">tim@research</span><span class="sep"> ~ % </span
+                          ><span class="cmd">cat</span> <span class="arg">interests.txt</span>
+                        </div>
+                        <div class="interest-lines">
+                          <span
+                            ><strong class="crypto">cryptography</strong> · breaking and building things
+                            that keep secrets</span
+                          >
+                          <span
+                            ><strong class="malware">malware analysis</strong> · understanding what
+                            hostile code does and why</span
+                          >
+                          <span
+                            ><strong class="network">network security</strong> · everything in
+                            transit</span
+                          >
+                          <span
+                            ><strong class="aiml">AI/ML</strong> · watching new compute models collide
+                            with security practice</span
+                          >
+                        </div>
+
+                        <div class="line final-line">
+                          <span class="prompt">tim@research</span><span class="sep"> ~ % </span
+                          ><span class="cursor"></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="panel" id="tab-contact" role="tabpanel">
+                      <div class="term-body">
+                        <p class="terminal-copy">
+                          Reach me via email or GitHub. For encrypted messages, use one of the PGP keys
+                          below.
+                        </p>
+
+                        <div class="contact-links">
+                          <a href="mailto:tjohns917@outlook.com" class="chip">
+                            <svg class="icon" viewBox="0 0 24 24">
+                              <path
+                                d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                              ></path>
+                              <path d="m22 6-10 7L2 6"></path>
+                            </svg>
+                            tjohns917@outlook.com
+                          </a>
+                          <a
+                            href="https://github.com/TimJohns09"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="chip"
+                          >
+                            <svg class="icon" viewBox="0 0 24 24">
+                              <path
+                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.44 5.44 0 0 0 3.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                              ></path>
+                            </svg>
+                            TimJohns09
+                          </a>
+                        </div>
+
+                        <div id="pgpKeys" class="pgp-list"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <section class="crt-window desk-window" data-window="files" aria-label="Archive" hidden>
+                    <div class="terminal-titlebar">
+                      <span class="terminal-caption">Archive</span
+                      ><button class="desk-size" aria-label="Maximize Archive" aria-pressed="false">
+                        □</button
+                      ><button class="crt-close" aria-label="Close Archive">×</button>
+                    </div>
+                    <div class="desk-files"></div>
+                  </section>
+                  <section class="crt-window desk-window" data-window="notes" aria-label="Notes" hidden>
+                    <div class="terminal-titlebar">
+                      <span class="terminal-caption">Notes</span
+                      ><button class="desk-size" aria-label="Maximize Notes" aria-pressed="false">
+                        □</button
+                      ><button class="crt-close" aria-label="Close Notes">×</button>
+                    </div>
+                    <textarea
+                      aria-label="Personal scratchpad"
+                      placeholder="Write a note…"
+                      spellcheck="false"
+                    ></textarea>
+                    <small class="note-status">Saved on this device</small>
+                  </section>
+                  <section
+                    class="crt-window desk-window"
+                    data-window="shell"
+                    aria-label="Terminal"
+                    hidden
+                  >
+                    <div class="terminal-titlebar">
+                      <span class="terminal-caption">Terminal</span
+                      ><button class="desk-size" aria-label="Maximize Terminal" aria-pressed="false">
+                        □</button
+                      ><button class="crt-close" aria-label="Close Terminal">×</button>
+                    </div>
+                    <div class="console" aria-live="polite" role="log"></div>
+                    <form class="commandline">
+                      <span>tim@desk ~ $</span
+                      ><input
+                        aria-label="Command"
+                        placeholder="help"
+                        autocapitalize="none"
+                        autocomplete="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                      /><button aria-label="Run command">↵</button>
+                    </form>
+                  </section>
+                  <section class="crt-window desk-window" data-window="reader" aria-label="Reader" hidden>
+                    <div class="terminal-titlebar">
+                      <span class="terminal-caption">Reader</span
+                      ><button class="desk-size" aria-label="Maximize Reader" aria-pressed="false">
+                        □</button
+                      ><button class="crt-close" aria-label="Close Reader">×</button>
+                    </div>
+                    <div class="readbar">
+                      <button id="back" aria-label="Back to archive">‹ Files</button
+                      ><button id="save"></button><button id="inside">Read PDF</button
+                      ><a id="external" rel="noopener noreferrer" target="_blank">Open ↗</a>
+                    </div>
+                    <article id="paper" tabindex="0"></article>
+                    <div id="pdf" hidden></div>
+                  </section>
+                  <div class="crt-glass-finish" aria-hidden="true"></div>
+                </div>
+                <button class="crt-launch" aria-controls="contact" aria-expanded="false">About me</button>
+                <div class="globe-zoom crt-controls" role="group" aria-label="Globe zoom" hidden>
+                  <span class="crt-readout">
+                    <span aria-hidden="true">Zoom</span>
+                    <output class="globe-scale" aria-label="Globe magnification">1×</output>
+                  </span>
+                  <div class="crt-key-bank">
+                    <button type="button" data-zoom="-1" aria-label="Zoom out" aria-disabled="true">
+                      <span aria-hidden="true">−</span>
+                    </button>
+                    <button type="button" data-zoom="1" aria-label="Zoom in">
+                      <span aria-hidden="true">+</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <button type="button" class="desk-feature" data-app="featured" aria-label="Read Bitcoin’s Quantum Divide">
-              <i class="desk-paper-icon" aria-hidden="true"></i><span>Bitcoin’s<br>Quantum Divide</span>
-            </button>
-            <div class="globe-stage">
-              <img class="globe-poster" src="assets/earth-poster.png" width="180" height="120" alt="A pixelated globe">
-              <canvas class="globe-view" hidden aria-label="Interactive world map. Arrow keys rotate, plus and minus zoom."></canvas>
-              <div class="globe-pins"></div>
+          </div>
+          <div class="globe-places" hidden>
+            <div class="globe-locations" aria-label="About me locations">
+              <button
+                type="button"
+                data-lat="39.55"
+                data-lon="-104.97"
+                data-region="CO"
+                aria-pressed="false"
+                hidden
+              >
+                Highlands Ranch
+              </button>
+              <button
+                type="button"
+                data-lat="39.95"
+                data-lon="-75.17"
+                data-region="PA"
+                aria-pressed="false"
+                hidden
+              >
+                Philadelphia
+              </button>
+              <button
+                type="button"
+                data-lat="37.78"
+                data-lon="-79.44"
+                data-region="VA"
+                aria-pressed="false"
+                hidden
+              >
+                Lexington
+              </button>
             </div>
-            <div class="terminal crt-window desk-window" data-window="profile" hidden id="contact" aria-label="About me">
-        <div class="terminal-titlebar">
-          <div class="window-dots" aria-hidden="true">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
+            <span class="globe-coordinates" aria-live="polite"></span>
           </div>
-
-          <span class="terminal-caption">About me</span>
-          <button class="desk-size" aria-label="Maximize About me" aria-pressed="false">□</button><button class="crt-close" aria-label="Close About me">×</button>
-        </div>
-        <div class="tabs" role="tablist" aria-label="Profile sections">
-            <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="whoami">
-              <svg class="icon" viewBox="0 0 24 24">
-                <circle cx="12" cy="8" r="4"></circle>
-                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
-              </svg>
-              whoami
-            </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="research">
-              <svg class="icon" viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <path d="M14 2v6h6M9 13h6M9 17h4"></path>
-              </svg>
-              research
-            </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="contact">
-              <svg class="icon" viewBox="0 0 24 24">
-                <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
-                <path d="m22 6-10 7L2 6"></path>
-              </svg>
-              contact
-            </button>
-        </div>
-
-        <div class="panel active" id="tab-whoami" role="tabpanel">
-          <div class="term-body">
-            <div class="line"><span class="prompt">tim@research</span><span class="sep"> ~ % </span><span class="cmd">whoami</span></div>
-            <p class="terminal-copy"><span class="val">Tim Johns</span> — I'm Tim Johns, and I graduated from Washington and Lee University in May 2026 with a bachelor's degree in Computer Science. I live in Denver, Colorado, where I work as an associate cybersecurity analyst specializing in applied cryptography. My projects draw on interests spanning cryptography, malware obfuscation, and open-source anonymity projects like Tor and I2P. I'm interested in topics such as digital surveillance and censorship, cyber-related threats to national security, and privacy-focused software like TailsOS and Qubes. I also enjoy learning about emerging AI/ML technologies like neuromorphic computing and artificial intelligence.</p>
-            <ul class="bio-places">
-              <li><strong>Highlands Ranch, CO</strong><span>Applied cryptography and post-quantum security</span></li>
-              <li><strong>Philadelphia, PA</strong></li>
-              <li><strong>Lexington, VA</strong><span>Washington and Lee University</span></li>
-            </ul>
-            <div class="line final-line"><span class="prompt">tim@research</span><span class="sep"> ~ % </span><span class="cursor"></span></div>
-          </div>
-        </div>
-
-        <div class="panel" id="tab-research" role="tabpanel">
-          <div class="term-body">
-            <div class="line"><span class="prompt">tim@research</span><span class="sep"> ~ % </span><span class="cmd">ls</span> <span class="arg">-la papers/</span></div>
-            <p class="terminal-copy comment" id="terminalSummary"></p>
-            <div class="terminal-index" id="terminalIndex"></div>
-
-            <div class="line interest-command"><span class="prompt">tim@research</span><span class="sep"> ~ % </span><span class="cmd">cat</span> <span class="arg">interests.txt</span></div>
-            <div class="interest-lines">
-              <span><strong class="crypto">cryptography</strong> · breaking and building things that keep secrets</span>
-              <span><strong class="malware">malware analysis</strong> · understanding what hostile code does and why</span>
-              <span><strong class="network">network security</strong> · everything in transit</span>
-              <span><strong class="aiml">AI/ML</strong> · watching new compute models collide with security practice</span>
+          <figcaption class="turntable lens">
+            <div class="turn-dial">
+              <label for="case-angle"
+                ><svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                  <path d="M4 7a10 5 0 1 1-1.8 6.5M4 2v5h5M12 9v6" /></svg
+                ><span>Rotate</span></label
+              ><input
+                id="case-angle"
+                aria-label="Rotate"
+                type="range"
+                min="-180"
+                max="180"
+                step="1"
+                value="18"
+              />
+              <output for="case-angle" aria-live="off">18°</output>
             </div>
-
-            <div class="line final-line"><span class="prompt">tim@research</span><span class="sep"> ~ % </span><span class="cursor"></span></div>
-          </div>
-        </div>
-
-        <div class="panel" id="tab-contact" role="tabpanel">
-          <div class="term-body">
-            <p class="terminal-copy">Reach me via email or GitHub. For encrypted messages, use one of the PGP keys below.</p>
-
-            <div class="contact-links">
-              <a href="mailto:tjohns917@outlook.com" class="chip">
-                <svg class="icon" viewBox="0 0 24 24">
-                  <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
-                  <path d="m22 6-10 7L2 6"></path>
+            <div class="turn-actions">
+              <button class="turn-front" aria-label="Front" title="Reset rotation" type="button">
+                <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                  <path d="M4 11a8 8 0 1 1 2 7M4 5v6h6" />
                 </svg>
-                tjohns917@outlook.com
-              </a>
-              <a href="https://github.com/TimJohns09" target="_blank" rel="noopener noreferrer" class="chip">
-                <svg class="icon" viewBox="0 0 24 24">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.44 5.44 0 0 0 3.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </button>
+              <button
+                class="desk-expand"
+                aria-label="Expand screen"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="workstation-desktop"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
                 </svg>
-                TimJohns09
-              </a>
+                Expand
+              </button>
             </div>
-
-            <div id="pgpKeys" class="pgp-list"></div>
-          </div>
-        </div>
-      </div>
-            <section class="crt-window desk-window" data-window="files" aria-label="Archive" hidden>
-              <div class="terminal-titlebar"><span class="terminal-caption">Archive</span><button class="desk-size" aria-label="Maximize Archive" aria-pressed="false">□</button><button class="crt-close" aria-label="Close Archive">×</button></div>
-              <div class="desk-files"></div><article class="desk-preview" hidden><button class="desk-back">‹ All posts</button><h3></h3><p></p><button class="desk-read">Read post ↗</button></article>
-            </section>
-            <section class="crt-window desk-window" data-window="notes" aria-label="Notes" hidden>
-              <div class="terminal-titlebar"><span class="terminal-caption">Notes</span><button class="desk-size" aria-label="Maximize Notes" aria-pressed="false">□</button><button class="crt-close" aria-label="Close Notes">×</button></div>
-              <textarea aria-label="Personal scratchpad" placeholder="Write a note…" spellcheck="false"></textarea>
-              <small class="note-status">Saved on this device</small>
-            </section>
-            <div class="crt-glass-finish" aria-hidden="true"></div>
-          </div>
-          <button class="crt-launch" aria-controls="contact" aria-expanded="false">About me</button>
-          <div class="globe-zoom crt-controls" role="group" aria-label="Globe zoom" hidden>
-            <span class="crt-readout">
-              <span aria-hidden="true">Zoom</span>
-              <output class="globe-scale" aria-label="Globe magnification">1×</output>
-            </span>
-            <div class="crt-key-bank">
-              <button type="button" data-zoom="-1" aria-label="Zoom out" aria-disabled="true"><span aria-hidden="true">−</span></button>
-              <button type="button" data-zoom="1" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
+          </figcaption>
+          <dialog class="desk-dialog" id="workstation-desktop" aria-labelledby="desk-title">
+            <div class="desk-frame">
+              <header class="desk-toolbar">
+                <div class="desk-heading">
+                  <span class="desk-led" aria-hidden="true"></span>
+                  <h2 id="desk-title">Workstation</h2>
+                </div>
+                <button class="desk-return" type="button" aria-label="Return to computer" autofocus>
+                  <span aria-hidden="true">↙</span>
+                  <span class="desk-return-long">Return to computer</span
+                  ><span class="desk-return-short" aria-hidden="true">Return</span>
+                </button>
+              </header>
             </div>
+          </dialog>
+        </figure>
+        <section id="reports" class="lens library" tabindex="-1" aria-labelledby="libtitle">
+          <div class="titleRow">
+            <h1 id="libtitle">Research files</h1>
+            <button id="search-toggle" aria-label="Search files" aria-expanded="false">
+              <svg viewBox="0 0 24 24" class="icon">
+                <circle cx="10" cy="10" r="6.8" />
+                <path d="M15 15l6 6" />
+              </svg>
+            </button>
           </div>
-        </div>
-
-        </div></div><div class="globe-places" hidden>
-          <div class="globe-locations" aria-label="About me locations">
-            <button type="button" data-lat="39.55" data-lon="-104.97" data-region="CO" aria-pressed="false" hidden>Highlands Ranch</button>
-            <button type="button" data-lat="39.95" data-lon="-75.17" data-region="PA" aria-pressed="false" hidden>Philadelphia</button>
-            <button type="button" data-lat="37.78" data-lon="-79.44" data-region="VA" aria-pressed="false" hidden>Lexington</button>
+          <div id="filters" role="group" aria-label="Browse files">
+            <button data-view="all" aria-pressed="true">All files</button
+            ><button data-view="pdf" aria-pressed="false">Papers</button
+            ><button data-view="code" aria-pressed="false">Projects</button
+            ><button data-view="saved" aria-pressed="false">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M5 3h14v18l-7-5-7 5Z" /></svg>Saved
+            </button>
           </div>
-          <span class="globe-coordinates" aria-live="polite"></span>
-        </div><figcaption class="turntable">
-          <div class="turn-dial">
-            <label for="case-angle">Rotate</label><input id="case-angle" type="range" min="-180" max="180" step="1" value="-23">
-            <output for="case-angle" aria-live="off">−23°</output>
+          <div class="find" hidden>
+            <input
+              type="search"
+              aria-label="Search files"
+              placeholder="Search by topic, title or date"
+              id="searchInput"
+            /><button aria-label="Close search">×</button>
           </div>
-          <div class="turn-actions">
-            <button class="turn-front" type="button"><span aria-hidden="true">↺</span> Front</button>
-            <button class="desk-expand" type="button" aria-haspopup="dialog" aria-controls="workstation-desktop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg> Expand screen</button>
-          </div>
-        </figcaption>
-        <dialog class="desk-dialog" id="workstation-desktop" aria-labelledby="desk-title">
-          <div class="desk-frame">
-            <header class="desk-toolbar">
-              <div class="desk-heading"><span class="desk-led" aria-hidden="true"></span><h2 id="desk-title">Workstation desktop</h2></div>
-              <button class="desk-return" type="button" aria-label="Return to computer" autofocus><span aria-hidden="true">↙</span> <span class="desk-return-long">Return to computer</span><span class="desk-return-short" aria-hidden="true">Return</span></button>
-            </header>
-          </div>
-        </dialog>
-      </figure>
-    </section>
-    <section class="reports-section" id="reports" aria-labelledby="reportsTitle">
-      <div class="section-header">
-        <h2 id="reportsTitle">Post archive</h2>
-        <span class="section-count" id="reportCount">8 published entries</span>
-        <div class="controls" role="group" aria-label="Report controls">
-          <div class="filters" role="group" aria-label="Filter by tag" id="filters"></div>
-          <label class="search-wrap">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            <input class="search" id="searchInput" type="search" aria-label="Search reports" placeholder="Search the archive" autocomplete="off" />
-          </label>
-        </div>
-      </div>
-      <div class="reports-workspace">
-        <div class="report-browser">
-          <div class="articles" id="articleList"></div>
-          <div class="empty" id="emptyState">No entries match that filter.</div>
-        </div>
-        <section class="report-preview glass-surface" id="reportPreview" aria-live="polite" aria-label="Selected report preview"></section>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="site-footer glass-surface">
-    <span><strong>Tim Johns</strong> · Security blog and applied cryptography</span>
-    <span class="footer-links">
-      <a href="https://github.com/TimJohns09" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="mailto:tjohns917@outlook.com">Contact</a>
-    </span>
-  </footer>
-<script src="workstation.js?v=crt-polish" defer></script>
-  <script src="cabinet.js?v=workstation-layout" defer></script></body>
+          <div id="items"></div>
+          <noscript
+            >Enable JavaScript for the workstation. Original research files:
+            <ul>
+              <li><a href="assets/tor_rst.py">tor_rst.py</a></li>
+              <li>
+                <a href="assets/Johns_Bitcoin_Quantum_Divide.pdf">Johns_Bitcoin_Quantum_Divide.pdf</a>
+              </li>
+              <li><a href="assets/Merkle_Root.pdf">Merkle_Root.pdf</a></li>
+              <li><a href="assets/node.pdf">node.pdf</a></li>
+              <li><a href="assets/sdm_obfuscation.pdf">sdm_obfuscation.pdf</a></li>
+              <li><a href="assets/MS_Symbolic_Analysis.pdf">MS_Symbolic_Analysis.pdf</a></li>
+              <li><a href="assets/Dual_EC-1.pdf">Dual_EC-1.pdf</a></li>
+              <li><a href="assets/dnsinject.py">dnsinject.py</a></li>
+            </ul></noscript
+          >
+          <footer class="paging">
+            <span aria-live="polite" id="count"></span
+            ><button id="prev" aria-label="Previous files">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button
+            ><button id="next" aria-label="Next files">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </footer>
+        </section>
+        <nav class="dock lens" aria-label="Launch apps">
+          <button data-launch="files"><i aria-hidden="true" class="folder"></i>Archive</button
+          ><button aria-label="Terminal" data-launch="shell">
+            <i aria-hidden="true" class="consoleicon"></i>Terminal</button
+          ><button data-launch="notes"><i aria-hidden="true" class="notepad"></i>Notes</button
+          ><button data-launch="globe"><i aria-hidden="true" class="planet"></i>Globe</button
+          ><button data-launch="profile"><i aria-hidden="true" class="identity"></i>Profile</button>
+        </nav>
+      </main>
+    </div>
+  </body>
 </html>

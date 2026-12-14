@@ -6,6 +6,7 @@
   const cabinet = scene.querySelector('.crt-cabinet');
   const gl = canvas.getContext('webgl', {alpha:true, antialias:true, depth:true});
   if (!gl) return;
+  function prepare(){
   const vertices = [];
   const stock = [0.5, 0.5, 0.5, 0.24], side = [0, 0], rear = [0.5, 0], drive = [0, 0.5];
 
@@ -136,8 +137,8 @@
         ao=mix(.55,1.,smoothstep(.62,1.55,d));
       }
       vec3 plastic=texture2D(panels,st).rgb;
-      vec3 light=vec3(.62,.65,.64)+vec3(.52,.49,.43)*key;
-      gl_FragColor=vec4(plastic*light*ao*tint + vec3(.028*spec+.013*edge),1.);
+      vec3 light=vec3(.60,.66,.63)+vec3(.73,.68,.53)*key+vec3(.11,.34,.23)*max(0.,dot(N,normalize(vec3(.84,-.31,-.54))));
+      gl_FragColor=vec4(plastic*light*ao*tint + vec3(.065*spec+.025*edge)+vec3(.027,.085,.06)*edge,1.);
     }`;
   function shader(type,source) {
     const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);return sh;
@@ -156,7 +157,7 @@
     gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,36,offset*4);
   }
   const u=Object.fromEntries(['turn','viewport','unit','pivot'].map(name=>[name,gl.getUniformLocation(program,name)]));
-  let frame=0, ready=false, yaw=-23;
+  let frame=0, ready=false, yaw=Number(document.querySelector('#case-angle').value);
   function draw() {
     frame=0;
     if(!ready || gl.isContextLost()) return;
@@ -175,13 +176,23 @@
     scene.classList.add('mesh-ready');
   }
   function schedule(){if(ready && !frame)frame=requestAnimationFrame(draw);}
-  scene.addEventListener('workstation-turn',event=>{
+  function updateTurn(event){
     yaw=event.detail;
     if(frame)cancelAnimationFrame(frame);
     draw();
-  });
-  new ResizeObserver(schedule).observe(scene);
-  canvas.addEventListener('webglcontextlost',()=>{ready=false;scene.classList.remove('mesh-ready');});
+  }
+  scene.addEventListener('workstation-turn',updateTurn);
+  const observer=window.ResizeObserver?new ResizeObserver(schedule):null;
+  if(observer)observer.observe(scene);
+  else window.addEventListener('resize',schedule);
+
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();ready=false;
+    observer?.disconnect();
+    window.removeEventListener('resize',schedule);
+    scene.removeEventListener('workstation-turn',updateTurn);
+    scene.classList.remove('mesh-ready');
+  },{once:true});
   const image=new Image();
   image.onload=()=>{
     if(gl.isContextLost())return;
@@ -192,4 +203,7 @@
     gl.enable(gl.DEPTH_TEST);ready=true;schedule();
   };
   image.src='assets/cabinet-panels.webp';
+  }
+  canvas.addEventListener('webglcontextrestored',prepare);
+  prepare();
 })();

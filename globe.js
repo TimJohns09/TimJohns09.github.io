@@ -12,7 +12,7 @@
   syncPixelSize();
   if ('ResizeObserver' in window) new ResizeObserver(syncPixelSize).observe(stage);
   else window.addEventListener('resize', syncPixelSize);
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false });
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, preserveDrawingBuffer: true });
   const flat = gl ? null : canvas.getContext('2d');
   if (!gl && !flat) return;
 
@@ -39,10 +39,10 @@
       float checker = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0);
       float tone = floor(diffuse * 6.0 + checker * .52) / 6.0;
       vec3 sea = mix(vec3(.035,.10,.086), vec3(.10,.26,.22), tone);
-      vec3 ground = mix(vec3(.13,.35,.27), vec3(.71,.96,.78), tone);
+      vec3 ground = mix(vec3(.13,.35,.27), vec3(.66,1.,.72), tone);
       float grid = 1.0 - step(.019, min(abs(sin(longitude * 6.0)), abs(sin(latitude * 6.0))));
       vec3 color = mix(sea, ground, continent);
-      color = mix(color, vec3(.53,.84,.65), grid * .24 * normal.z);
+      color = mix(color, vec3(.53,.84,.65), grid * .4 * normal.z);
       float rim = 1.0 - smoothstep(.1,.27,normal.z);
       color = mix(color, vec3(.45,.86,.67), rim * (.45 + .4 * diffuse));
       gl_FragColor = vec4(color * mix(1.0,.88,pale), 1.0);
@@ -186,6 +186,10 @@
     zoomControls.hidden = false;
     for (const { button } of pins) button.hidden = false;
     setZoom(zoom);
+    // Paint before the first composite and redraw once after layout.
+    if(frame)cancelAnimationFrame(frame);
+    draw();
+    refresh();
   }
 
   function draw() {
@@ -272,7 +276,7 @@
     const scale = 4 / (canvas.clientWidth * zoom);
     rotate((previous.x - event.clientX) * scale, (event.clientY - previous.y) * scale);
   });
-  canvas.addEventListener('lostpointercapture', event => { pointers.delete(event.pointerId); });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type, event => { pointers.delete(event.pointerId); });
   canvas.addEventListener('contextmenu', event => { if (pointers.size) event.preventDefault(); });
   canvas.addEventListener('wheel', event => {
     if (document.activeElement !== canvas || event.ctrlKey) return;
@@ -284,7 +288,7 @@
     if (['+', '=', '-'].includes(event.key)) {
       event.preventDefault();
       setZoom(zoom * (event.key === '-' ? .8 : 1.25));
-    } else if (Object.hasOwn(keys, event.key)) {
+    } else if (Object.prototype.hasOwnProperty.call(keys, event.key)) {
       event.preventDefault();
       rotate(...keys[event.key].map(step => step / zoom));
     }
