@@ -31,14 +31,18 @@ body {
   background: var(--bg);
 }
 body::before {
-  position: absolute;
+  position: fixed;
   opacity: 0.6;
 }
+/* Extend past the viewport to supply samples for lenses crossing either edge.
+   lvh keeps the pattern stable while the mobile browser toolbar collapses. */
 #wall {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  top: -96px;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100vh + 192px);
+  height: calc(100lvh + 192px);
   z-index: -1;
   opacity: 0;
   pointer-events: none;
